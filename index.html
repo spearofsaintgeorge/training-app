@@ -152,6 +152,24 @@
   .musrow .mm i{display:block;height:100%;border-radius:5px}
   .musrow .mm b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--amber2)}
   .pick.q{background:none;border:none;padding:0;color:var(--dim);font-size:11.5px;margin-top:5px}
+  /* the form figure: a mannequin does the lift, the working muscles lit, three cues beside it */
+  .formfig{display:flex;gap:8px;align-items:center;margin-top:8px;padding:4px 10px 4px 2px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  .formfig svg{flex:0 0 100px;width:100px;height:83px;display:block}
+  .formfig .fc{min-width:0;flex:1}
+  .formfig .fm{font-size:11px;line-height:1.3;color:var(--amber2)}
+  .formfig .fm b{color:var(--amber);font-weight:600}
+  .formfig .fq{list-style:none;margin:3px 0 0;padding:0;counter-reset:fq}
+  .formfig .fq li{counter-increment:fq;position:relative;padding-left:14px;margin-top:1px;font-size:12.5px;line-height:1.3;color:var(--muted)}
+  .formfig .fq li::before{content:counter(fq);position:absolute;left:0;top:2px;font:600 10px var(--mono);color:var(--dim)}
+  .formfig .fq li.foc{color:var(--txt);font-weight:600}
+  .formfig .fq li.on{color:#fff}
+  .formfig .fq li.on::before{color:var(--amber)}
+  .formfig .ff{font-size:10px;color:var(--dim);margin-top:3px}
+  .formfig.mini{padding:2px 10px 2px 2px}
+  .formfig.mini svg{flex:0 0 42px;width:42px;height:35px}
+  .formfig.mini .fl{font-size:12.5px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .formfig.mini .fm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .formfig .fx{flex:none;font:600 10px var(--mono);color:var(--dim);letter-spacing:.04em}
   .rirchips button.tgt{border-color:var(--amber2);color:var(--amber2)}
   .rirchips button.tgt.on{color:var(--bg)}
   ol.refs{margin:6px 0 0 18px;font-size:12.5px;color:var(--muted)}
@@ -340,10 +358,17 @@
   .setlist .sl.cur{border-color:var(--amber)}
   .setlist .sl .k{color:var(--dim);font-size:11px;min-width:42px}
   .setlist .sl .ck{margin-left:auto;color:var(--green)}
-  .plates{display:flex;align-items:center;gap:2px;height:64px;margin-top:10px}
-  .plates .bar{height:8px;width:42px;background:#9aa3b2;border-radius:2px}
-  .plates .sleeve{height:12px;width:16px;background:#c3cad6;border-radius:2px;margin-right:1px}
-  .plates .pl{border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:8px;color:#0b0d12;font-weight:800;writing-mode:vertical-rl;overflow:hidden}
+  .loader{margin-top:10px}
+  .ld-pic{display:block;border-radius:12px;padding:4px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .ld-pic .iv-bars{margin-top:0}
+  .ld-pic:active{background:var(--panel2)}
+  .ld-pic[aria-disabled=true]{cursor:default}
+  .ld-pic[aria-disabled=true]:active{background:none}
+  .ld-rack{display:flex;gap:6px;margin-top:8px}
+  .ld-pl{flex:1;min-width:0;min-height:54px;display:grid;place-items:center;padding:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .ld-pl:active{background:var(--line)}
+  .ld-pl i{display:grid;place-items:center;border-radius:50%;font:800 11.5px var(--mono);font-style:normal;color:#0b0d12;box-shadow:inset 0 0 0 3px rgba(11,13,18,.16)}
+  .ld-hint{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:6px;line-height:1.45}
   .warmup{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:6px}
   .warmup span.w{display:inline-block;border:1px solid var(--line);border-radius:7px;padding:4px 8px;margin:4px 5px 0 0;color:var(--txt)}
   details.gnote summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:8px}
@@ -385,6 +410,9 @@
 .iv-bars .ivb-line b{color:var(--txt)}
 .iv-bars .ivb-warn{color:var(--red)}
 .iv-bars .ivb-under{color:var(--amber2)}
+.iv-bars .ivb-new{animation:ivbIn .24s ease-out both}
+@keyframes ivbIn{from{transform:translate(var(--dx,0),var(--dy,0));opacity:.35}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.iv-bars .ivb-new{animation:none}}
   /* equipment: db */
 .iv-db{margin-top:10px}
 .iv-db svg{display:block;width:100%;max-width:315px;height:auto;overflow:hidden}
@@ -890,7 +918,7 @@
 <script>
 'use strict';
 /* ================= core constants ================= */
-const APP_VERSION = '3.8.0';
+const APP_VERSION = '3.10.0';
 const KEY = 'argus_training_v1';
 const DRAFT_KEY = KEY + ':draft';
 const SNAP_KEY = 'argus_training_v2_snapshot';
@@ -1468,16 +1496,6 @@ function plateMath(total, mode){
   }
   return {side, rem:Math.round(per*2*100)/100, base};
 }
-const PLATE_STYLE = {45:['#d9534f',60,13],35:['#f0c33c',54,12],25:['#3ec487',46,11],10:['#5b9bd5',36,9],5:['#e7ecf3',28,8],2.5:['#8b95a6',22,7]};
-function plateViz(total, mode){
-  if(!(num(total)>0) && mode!=='plate') return '';
-  const m=plateMath(total, mode);
-  const what = mode==='trap'?'trap bar':mode==='plate'?'sled':'bar';
-  if(m.under) return `<div class="warmup">Under the empty ${what} (${m.base} lb)</div>`;
-  const pl=m.side.map(p=>{ const st=PLATE_STYLE[p]||['#8b95a6',30,8]; return `<div class="pl" style="background:${st[0]};height:${st[1]}px;width:${st[2]}px">${p}</div>`; }).join('');
-  return `<div class="plates"><div class="bar"></div><div class="sleeve"></div>${pl}</div>
-    <div class="warmup">per side: <b style="color:var(--txt)">${m.side.length?m.side.join(' + '):'nothing'}</b>${m.rem?` <span style="color:var(--red)">· ${m.rem} lb won't load</span>`:''} · ${mode==='plate'?'sled not counted':what+' '+m.base+' lb'}</div>`;
-}
 /* Warm-up length steps down as the sets get lighter. The tier comes from the top of the rep range:
    0 = 5 reps or fewer, 1 = 6, 2 = up to 8, 3 = more. WARM_TOP is where the last warm-up lands, as % of the working weight.
    Only the two ends are measured (a warm-up helps near a max; none found at about an 8-rep weight); the steps between are a straight line. */
@@ -1520,7 +1538,7 @@ function equipViz(v, w, o){
   try{
     const cfg=vizCfg();
     switch(v.mode){
-      case 'bb': return plateViz(w,'bb');
+      case 'bb': return vizBarbell(w, cfg);
       case 'trap': return vizTrap(w, cfg);
       case 'plate': return vizSled(w, sledKind(v.n), cfg);
       case 'db': return vizDB(w, v.count||2, cfg);
@@ -1534,6 +1552,450 @@ function equipViz(v, w, o){
   return '';
 }
 
+/* ===== the form figure: a small mannequin does the lift, with the working muscles lit and three cues beside it =====
+   Two rigs: 's' seen from the side (the figure faces right) and 'f' seen from the front (back:1 = seen from behind).
+   A pose gives joint angles (0 = up, 90 = toward the right, 180 = down), or a hand or foot position the limb then reaches for.
+   A lift names a movement (FORM_PAT) and three cues: how to set up or lower, what to move, what to squeeze.
+   The lit muscles are the registry's own (MUS): direct work bright, helpers dim. Pure drawing: numbers in, SVG out. */
+const FG_L={th:18, sh:17, to:21, ua:12, fa:11, ft:6, nk:3.2, hr:4.6}, FG_D=Math.PI/180;
+const FG_C={body:'#46526c', far:'#2a3242', eq:'#5d6678', pad:'#39445a', wt:'#aeb6c3', floor:'#222b38', hot:'#ff7a18', warm:'#f59e0b', band:'#58b98f'};
+function fgV(a,l){ return [l*Math.sin(a*FG_D), -l*Math.cos(a*FG_D)]; }
+function fgAdd(a,b){ return [a[0]+b[0], a[1]+b[1]]; }
+function fgAng(a,b){ return Math.atan2(b[0]-a[0], a[1]-b[1])/FG_D; }
+function fgR(n){ return Math.round(n*10)/10; }
+function fgAt2(a,b,f){ return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f]; }
+/* the middle joint of a two-part limb that runs from R to T; h says which side the joint bends toward */
+function fgIK(R,T,l1,l2,h){ const dx=T[0]-R[0], dy=T[1]-R[1], d=Math.hypot(dx,dy)||1e-6, dc=Math.max(Math.abs(l1-l2)+.01, Math.min(l1+l2-.01, d)), ux=dx/d, uy=dy/d, a=(l1*l1+dc*dc-l2*l2)/(2*dc), k=Math.sqrt(Math.max(0, l1*l1-a*a));
+  let px=-uy, py=ux; if(px*h[0]+py*h[1]<0){ px=-px; py=-py; } return [R[0]+ux*a+px*k, R[1]+uy*a+py*k]; }
+function fgEnd(J,T,l){ const dx=T[0]-J[0], dy=T[1]-J[1], d=Math.hypot(dx,dy)||1e-6; return [J[0]+dx/d*l, J[1]+dy/d*l]; }
+function fgMix(a,b,k){ const o={}; for(const q in b) if(!(q in a)) o[q]=b[q]; for(const q in a){ const x=a[q], y= q in b? b[q] : x; o[q]= Array.isArray(x)? x.map((u,i)=>u+(y[i]-u)*k) : typeof x==='number'? x+(y-x)*k : x; } return o; }
+function fgLn(a,b,w,c,o){ return `<line x1="${fgR(a[0])}" y1="${fgR(a[1])}" x2="${fgR(b[0])}" y2="${fgR(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${o? ' '+o : ''}/>`; }
+function fgCi(c,r,f,o){ return `<circle cx="${fgR(c[0])}" cy="${fgR(c[1])}" r="${r}" fill="${f}"${o? ' '+o : ''}/>`; }
+/* a strip along part of a segment, pushed to its front (+1) or back (-1) side; limbs hang, so their front is the other way round from the trunk's */
+function fgStrip(a,b,limb,side,f0,f1,off,w,c,o){ const t=fgAng(a,b)*FG_D, s=(limb? -1 : 1)*side*off, n=[Math.cos(t)*s, Math.sin(t)*s]; return fgLn(fgAdd(fgAt2(a,b,f0),n), fgAdd(fgAt2(a,b,f1),n), w, c, o); }
+
+/* ----- side rig ----- */
+function fgSide(p, P){ const L=FG_L, hip=p.hip, to=p.to||0, n=[Math.cos(to*FG_D), Math.sin(to*FG_D)], sho=fgAdd(hip, fgV(to, L.to)), head=fgAdd(sho, fgV(p.hd==null? to : p.hd, L.nk+L.hr));
+  const kh=P.kh||n, eh=P.eh||[0,1], d=(x,y)=> x==null? y : x, th=d(p.th,180), sh=d(p.sh,180), ft=d(p.ft,110), ua=d(p.ua,180), fa=d(p.fa,180);
+  const leg=(foot, a, b, f)=>{ let kn, an; if(foot){ kn=fgIK(hip, foot, L.th, L.sh, kh); an=fgEnd(kn, foot, L.sh); } else { kn=fgAdd(hip, fgV(a, L.th)); an=fgAdd(kn, fgV(b, L.sh)); } return {kn, an, toe:fgAdd(an, fgV(f, L.ft))}; };
+  const arm=(hand, a, b)=>{ let el, wr; if(hand){ el=fgIK(sho, hand, L.ua, L.fa, eh); wr=fgEnd(el, hand, L.fa); } else { el=fgAdd(sho, fgV(a, L.ua)); wr=fgAdd(el, fgV(b, L.fa)); } return {el, wr}; };
+  const l1=leg(p.foot, th, sh, ft), l2= (p.foot2 || p.th2!=null || p.sh2!=null)? leg(p.foot2, d(p.th2,th), d(p.sh2,sh), d(p.ft2,ft)) : null;
+  const a1=arm(p.hand, ua, fa), a2= (p.hand2 || p.ua2!=null || p.fa2!=null)? arm(p.hand2, d(p.ua2,ua), d(p.fa2,fa)) : null;
+  return {hip, sho, head, n, kn:l1.kn, an:l1.an, toe:l1.toe, el:a1.el, wr:a1.wr, kn2:l2&&l2.kn, an2:l2&&l2.an, toe2:l2&&l2.toe, el2:a2&&a2.el, wr2:a2&&a2.wr};
+}
+/* where each muscle shows on the side figure: [segment, front +1 / back -1 / middle 0, from, to] or a blob ['@joint', side, offset, radius] */
+const FG_MS={quads:[['th',1,.12,.95]], hams:[['th',-1,.15,.95]], adductors:[['th',0,.08,.6]], calves:[['sh',-1,.05,.7]], shins:[['sh',1,.1,.85]],
+  abs:[['to',1,.1,.55]], obliques:[['to',0,.12,.5]], erectors:[['to',-1,.05,.5]], lats:[['to',-1,.42,.82]], midback:[['to',-1,.72,.98]], chest:[['to',1,.6,.92]], upperchest:[['to',1,.8,.99]],
+  biceps:[['ua',1,.12,.95]], triceps:[['ua',-1,.1,.95]], forearms:[['fa',0,.05,.8]], hipflexors:[['th',1,0,.3],['to',1,0,.14]], traps:[['nk',-1,-.2,.55],['to',-1,.92,1.03]],
+  glutes:[['@hip',-1,3,4.4]], abductors:[['@hip',0,0,3]], frontdelts:[['@sho',1,2.2,2.6]], sidedelts:[['@sho',0,0,3.1]], reardelts:[['@sho',-1,2.2,2.6]]};
+function fgSeg(J,k){ return k==='th'? [J.hip,J.kn] : k==='sh'? [J.kn,J.an] : k==='to'? [J.hip,J.sho] : k==='ua'? [J.sho,J.el] : k==='fa'? [J.el,J.wr] : [J.sho,J.head]; }
+function fgMusSide(J, lit, g, arm){ let o=''; const C=FG_C;
+  for(const pass of [.5,1]) for(const m in lit){ if(lit[m]!==pass || !FG_MS[m]) continue; const col= pass===1? C.hot : C.warm, op=`opacity="${fgR(pass===1? .5+.5*g : .5)}"`;
+    for(const q of FG_MS[m]){ const k=q[0], isArm= k==='ua'||k==='fa'||k==='@sho'; if(isArm!==arm) continue;
+      if(k[0]==='@'){ const c=J[k.slice(1)]; o+=fgCi([c[0]+J.n[0]*q[1]*q[2], c[1]+J.n[1]*q[1]*q[2]], q[3], col, op); continue; }
+      const S=fgSeg(J,k), trunk= k==='to'||k==='nk'; o+=fgStrip(S[0], S[1], !trunk, q[1], q[2], q[3], q[1]? (k==='to'? 2.7 : 1.55) : 0, k==='to'? 3.3 : 2.7, col, op); } }
+  return o; }
+function fgDrawSide(P, p, lit, g){ const J=fgSide(p,P), C=FG_C; let s=fgProps(P,J,0);
+  if(J.el2) s+=fgLn(J.sho,J.el2,4.6,C.far)+fgLn(J.el2,J.wr2,4,C.far);
+  if(J.kn2) s+=fgLn(J.hip,J.kn2,6.2,C.far)+fgLn(J.kn2,J.an2,5,C.far)+fgLn(J.an2,J.toe2,3.4,C.far);
+  s+=fgLn(J.hip,J.kn,6.6,C.body)+fgLn(J.kn,J.an,5.4,C.body)+fgLn(J.an,J.toe,3.6,C.body)+fgLn(J.hip,J.sho,9.5,C.body)+fgCi(J.head,FG_L.hr,C.body);
+  s+=fgMusSide(J,lit,g,false)+fgLn(J.sho,J.el,5,C.body)+fgLn(J.el,J.wr,4.4,C.body)+fgMusSide(J,lit,g,true);
+  return s+fgProps(P,J,1); }
+
+/* ----- front rig: left limbs mirror the right ones unless a pose says otherwise ----- */
+function fgFront(p, P){ const L=FG_L, pel=p.pel, tl=p.tl||0, up=fgV(tl,1), ax=[Math.cos(tl*FG_D), Math.sin(tl*FG_D)], tp=(x,y)=>[pel[0]+ax[0]*x+up[0]*y*ts, pel[1]+ax[1]*x+up[1]*y*ts];
+  const sw=9.5*(p.sw==null? 1 : p.sw), sr=p.sr||0, ts=p.ts==null? 1 : p.ts, tk=p.tk==null? 1 : p.tk, sk=p.sk==null? 1 : p.sk, mir=q=> q && [2*pel[0]-q[0], q[1]], d=(x,y)=> x==null? y : x;
+  const leg=(side, foot, a, b)=>{ const hip=tp(side*4.6, 0); let kn, an; if(foot){ kn=fgIK(hip, foot, L.th*tk, L.sh*sk, [side,-.25]); an=fgEnd(kn, foot, L.sh*sk); } else { kn=fgAdd(hip, fgV(side>0? a : 360-a, L.th*tk)); an=fgAdd(kn, fgV(side>0? b : 360-b, L.sh*sk)); } return {hip, kn, an}; };
+  const arm=(side, hand, a, b)=>{ const sho=tp(side*sw, L.to+sr); let el, wr; if(hand){ el=fgIK(sho, hand, L.ua, L.fa, [side,1]); wr=fgEnd(el, hand, L.fa); } else { el=fgAdd(sho, fgV(side>0? a : 360-a, L.ua)); wr=fgAdd(el, fgV(side>0? b : 360-b, L.fa)); } return {sho, el, wr}; };
+  const th=d(p.th,180), sh=d(p.sh,180), ua=d(p.ua,174), fa=d(p.fa,177);
+  const R=leg(1, p.foot, th, sh), G=leg(-1, p.footL || mir(p.foot), d(p.thL,th), d(p.shL,sh)), A=arm(1, p.hand, ua, fa), B=arm(-1, p.handL || mir(p.hand), d(p.uaL,ua), d(p.faL,fa));
+  const hc=tp(0, L.to+sr*.4+L.nk+L.hr);
+  return {front:1, cx:pel[0], pel, tp, ax, sr, sw, head:hc, R, G, A, B, hip:pel, sho:A.sho, wr:A.wr, wr2:B.wr, el:A.el, el2:B.el, kn:R.kn, kn2:G.kn, an:R.an, an2:G.an};
+}
+function fgMusFront(m, J, back){ const tp=J.tp, o=[], Ln=(a,b,w)=>o.push(fgLn(a,b,w,'@')), Ci=(c,r)=>o.push(fgCi(c,r,'@')), two=f=>{ f(1); f(-1); }, R=J.R, G=J.G, A=J.A, B=J.B;
+  const limb=(a,b,f0,f1,w)=>Ln(fgAt2(a,b,f0), fgAt2(a,b,f1), w), legs=(k,f0,f1,w)=>{ const u=k==='t'; limb(u? R.hip : R.kn, u? R.kn : R.an, f0,f1,w); limb(u? G.hip : G.kn, u? G.kn : G.an, f0,f1,w); };
+  const arms=(k,f0,f1,w)=>{ const u=k==='u'; limb(u? A.sho : A.el, u? A.el : A.wr, f0,f1,w); limb(u? B.sho : B.el, u? B.el : B.wr, f0,f1,w); };
+  const inner=g=>{ const a=g.hip, b=g.kn, t=fgAng(a,b)*FG_D; let n=[Math.cos(t)*1.9, Math.sin(t)*1.9]; if((J.cx-a[0])*n[0]<0) n=[-n[0],-n[1]]; Ln(fgAdd(fgAt2(a,b,.04),n), fgAdd(fgAt2(a,b,.62),n), 2.1); };
+  switch(m){
+    case 'sidedelts': two(s=>Ci(fgAdd(s>0? A.sho : B.sho, [J.ax[0]*s*1.4, J.ax[1]*s*1.4]), 3)); break;
+    case 'frontdelts': if(!back) two(s=>Ci(s>0? A.sho : B.sho, 3)); break;
+    case 'reardelts': if(back) two(s=>Ci(s>0? A.sho : B.sho, 3)); break;
+    case 'traps': two(s=>Ln(tp(s*1.2,21.6), tp(s*6,21.4+J.sr), 2.6)); break;
+    case 'chest': if(!back) two(s=>Ln(tp(s*1.9,16.4), tp(s*J.sw*.66,17), 4.4)); break;
+    case 'upperchest': if(!back) two(s=>Ln(tp(s*1.9,19), tp(s*J.sw*.65,19.4), 2.4)); break;
+    case 'abs': if(!back) Ln(tp(0,6.5), tp(0,13.2), 5); break;
+    case 'obliques': if(!back) two(s=>Ln(tp(s*4.5,5.5), tp(s*5,12.5), 2.4)); break;
+    case 'hipflexors': if(!back) two(s=>Ln(tp(s*2.6,1), tp(s*5,3.4), 2)); break;
+    case 'lats': two(s=> back? Ln(tp(s*7.6,16.5), tp(s*4.6,8.5), 3.6) : Ln(tp(s*8,15.5), tp(s*6.6,10.5), 1.8)); break;
+    case 'midback': if(back) two(s=>Ln(tp(s*1.9,15.5), tp(s*5,18), 3.6)); break;
+    case 'erectors': if(back) two(s=>Ln(tp(s*1.7,2.5), tp(s*1.8,9.5), 2.4)); break;
+    case 'glutes': two(s=> back? Ci(tp(s*3.2,-.4), 3.3) : Ci(tp(s*6,-.6), 2)); break;
+    case 'abductors': two(s=>Ci(tp(s*6.3,1), 2.5)); break;
+    case 'quads': if(!back) legs('t',.12,.92,3.2); break;
+    case 'hams': if(back) legs('t',.12,.92,3.2); break;
+    case 'adductors': if(!back){ inner(R); inner(G); } break;
+    case 'calves': if(back) legs('s',.05,.65,3); break;
+    case 'shins': if(!back) legs('s',.1,.85,2.2); break;
+    case 'biceps': if(!back) arms('u',.14,.95,2.8); break;
+    case 'triceps': if(back) arms('u',.14,.95,2.8); break;
+    case 'forearms': arms('f',.05,.8,2.4); break;
+  }
+  return o; }
+const FG_ARM={biceps:1, triceps:1, forearms:1, sidedelts:1, frontdelts:1, reardelts:1};
+function fgDrawFront(P, p, lit, g){ const J=fgFront(p,P), C=FG_C, tp=J.tp, pt=q=>fgR(q[0])+' '+fgR(q[1]); let s=fgProps(P,J,0);
+  const mus=arm=>{ let o=''; for(const pass of [.5,1]) for(const m in lit){ if(lit[m]!==pass || !!FG_ARM[m]!==arm) continue; const col= pass===1? C.hot : C.warm, op=fgR(pass===1? .5+.5*g : .5);
+    o+=`<g opacity="${op}">`+fgMusFront(m, J, !!P.back).join('').replace(/"@"/g, '"'+col+'"')+'</g>'; } return o; };
+  for(const g2 of [J.R, J.G]){ const out= g2===J.R? 1 : -1; s+=fgLn(g2.hip,g2.kn,6.6,C.body)+fgLn(g2.kn,g2.an,5.4,C.body)+fgLn(g2.an,[g2.an[0]+out*2.6,g2.an[1]+1.6],3.6,C.body); }
+  s+=`<path d="M${pt(tp(-J.sw,21+J.sr))} L${pt(tp(J.sw,21+J.sr))} L${pt(tp(5.4,8))} L${pt(tp(6.2,0))} L${pt(tp(-6.2,0))} L${pt(tp(-5.4,8))}Z" fill="${C.body}" stroke="${C.body}" stroke-width="3" stroke-linejoin="round"/>`;
+  s+=fgLn(tp(0,21), J.head, 3.4, C.body)+fgCi(J.head, FG_L.hr, C.body)+mus(false);
+  for(const a of [J.A, J.B]) s+=fgLn(a.sho,a.el,5,C.body)+fgLn(a.el,a.wr,4.4,C.body);
+  return s+mus(true)+fgProps(P,J,1); }
+
+/* ----- equipment: layer 0 sits behind the figure, layer 1 in front ----- */
+function fgProps(P, J, layer){ let s=''; const C=FG_C, at=k=> Array.isArray(k)? k : J[k], dark='#161c26';
+  for(const q of P.props||[]){ const k=q[0];
+    if(layer===0){
+      if(k==='line') s+=fgLn([q[1],q[2]],[q[3],q[4]], q[5]||2, C.eq);
+      else if(k==='box' || k==='rect') s+=`<rect x="${q[1]}" y="${q[2]}" width="${q[3]}" height="${q[4]}" rx="1.5" fill="${dark}" stroke="${C.eq}" stroke-width="1.4"/>`;
+      else if(k==='pad'){ const S=fgSeg(J,q[1]); s+=fgStrip(S[0], S[1], q[1]!=='to', q[2], q[4], q[5], q[3], 3.4, C.pad); }
+      else if(k==='belt'){ const h=J.hip; s+=fgLn(h,[h[0]+1,89],1.2,C.eq)+`<rect x="${fgR(h[0]-4)}" y="88" width="10" height="4.5" rx="1" fill="${C.wt}"/>`; }
+      else if(k==='yoke'){ const c=J.sho; s+=fgLn([c[0]-4,c[1]-5.6],[c[0]+4.5,c[1]-5.6],3.2,C.pad)+fgLn([c[0]-6,c[1]-5.6],[c[0]-6,c[1]-22],1.8,C.eq); }
+      continue; }
+    if(k==='bar'){ const c=fgAdd(at(q[1]), q[3]||[0,0]), r=q[2]||7.5; s+=fgCi(c,r,dark,`stroke="${C.wt}" stroke-width="1.8"`)+(r>5? fgCi(c,fgR(r*.42),'none',`stroke="${C.wt}" stroke-width=".9" opacity=".6"`) : '')+fgCi(c,1.3,C.wt); }
+    else if(k==='db'){ for(const c of (J.front? [J.wr,J.wr2] : [J.wr])) s+=fgCi(c,3.3,C.wt,`stroke="${dark}" stroke-width=".8"`); }
+    else if(k==='kb'){ for(const c of (J.front? [J.wr,J.wr2] : [J.wr])) s+=fgCi([c[0],c[1]+4.6],4,C.wt,`stroke="${dark}" stroke-width=".8"`)+fgLn([c[0]-2,c[1]],[c[0]+2,c[1]],1.4,C.wt); }
+    else if(k==='cable'){ const a=at(q[1]==='w'? 'wr' : q[1]==='wl'? 'wr2' : q[1]); s+=fgLn(a,[q[2],q[3]],.9,'#8d96a5')+fgCi([q[2],q[3]],1.8,'none',`stroke="#8d96a5" stroke-width="1"`); }
+    else if(k==='band'){ const b=at(q[2]); s+=fgLn(at(q[1]), b, 1.5, C.band); if(J.front && q[1]==='wr') s+=fgLn(J.wr2, [2*J.cx-b[0], b[1]], 1.5, C.band); }
+    else if(k==='fix') s+=fgCi([q[1],q[2]],2.3,C.wt);
+    else if(k==='roll'){ const r=q[3]||2.7;
+      if(J.front){ for(const c of (q[1]==='el'? [J.el,J.el2] : [J.kn,J.kn2])) s+=fgCi([c[0]+(c[0]>=J.cx? 1 : -1)*q[2]*4.4, c[1]], r, C.pad); }
+      else { const S= q[1]==='an'? [J.kn,J.an] : q[1]==='kn'? [J.hip,J.kn] : [J.sho,J.el], t=fgAng(S[0],S[1])*FG_D, o=-q[2]*(r+2.4); s+=fgCi([S[1][0]+Math.cos(t)*o, S[1][1]+Math.sin(t)*o], r, C.pad); } }
+    else if(k==='wheel') s+=fgCi(J.wr,5.6,'none',`stroke="${C.wt}" stroke-width="1.8"`)+fgCi(J.wr,1.2,C.wt);
+    else if(k==='ball'){ const c= J.front? fgAt2(J.wr,J.wr2,.5) : J.wr; s+=fgCi(c,4.8,C.eq,`stroke="${C.wt}" stroke-width=".9"`); }
+    else if(k==='ring') s+=fgCi(J.wr,2.2,'none',`stroke="${C.wt}" stroke-width="1.3"`);
+    else if(k==='plate'){ const c=fgAdd(at(q[1]), q[4]||[0,0]), v=fgV(q[2], (q[3]||14)/2); s+=fgLn([c[0]-v[0],c[1]-v[1]],[c[0]+v[0],c[1]+v[1]],2.6,C.eq); }
+    else if(k==='lever'){ const a=at('wr'); s+=fgLn(a,[q[1],q[2]],1.6,C.eq)+fgCi([q[1],q[2]],1.8,C.eq)+fgCi(a,1.7,C.wt); }
+    else if(k==='lmbar' || k==='tbar'){ const a=at('wr'), p=[q[1],q[2]], dx=a[0]-p[0], dy=a[1]-p[1], d=Math.hypot(dx,dy)||1, u=[dx/d,dy/d], far= k==='tbar'? 11 : 4;
+      s+=fgLn(p,[a[0]+u[0]*far,a[1]+u[1]*far],2,C.wt)+ (k==='tbar'? fgCi([a[0]+u[0]*8,a[1]+u[1]*8],6.6,dark,`stroke="${C.wt}" stroke-width="1.8"`) : fgCi([a[0]-u[0]*6,a[1]-u[1]*6],4.4,dark,`stroke="${C.wt}" stroke-width="1.6"`))+fgCi(p,1.8,C.eq); }
+    else if(k==='hpad'){ const h=J.hip, t=fgAng(J.hip,J.sho)*FG_D, n=[Math.cos(t)*5.2, Math.sin(t)*5.2], u=fgV(fgAng(J.hip,J.sho),3.5); s+=fgLn([h[0]+n[0]-u[0],h[1]+n[1]-u[1]],[h[0]+n[0]+u[0],h[1]+n[1]+u[1]],3.2,C.pad); }
+  }
+  return s; }
+
+/* ----- the movements ----- */
+const FORM_PAT=(()=>{ const P={}, S=(id,o)=>{ P[id]=Object.assign({v:'s'}, o); }, F=(id,o)=>{ P[id]=Object.assign({v:'f'}, o); };
+  const bench=(x1,x2,y)=>[['line',x1,y,x2,y,3.2],['line',x1+5,y+1,x1+5,94,1.6],['line',x2-5,y+1,x2-5,94,1.6]];
+  const seat=(x,y)=>[['line',x-6,y+4.6,x+15,y+4.6,3],['line',x+4,y+5.5,x+4,94,1.6]];
+  const DB=[['db']], KB=[['kb']];
+  /* legs */
+  S('squat',{ecc:1, a:{hip:[56,57], to:3, foot:[57,92], ua:80, fa:290}, b:{hip:[47,76], to:24}, props:[['bar','sho',7.5,[4.5,-1]]]});
+  S('squat_gob',{base:'squat', a:{ua:165, fa:15}, b:{to:27}, props:KB});
+  S('squat_gobd',{base:'squat_gob', props:DB});
+  S('squat_belt',{base:'squat', a:{to:2, hand:[74.5,50]}, b:{hip:[50,76], to:10}, props:[['line',74.5,48,74.5,94,1.6],['belt']]});
+  S('hack',{ecc:1, a:{hip:[58,58], to:-28, foot:[80,84], ft:62, ua:150, fa:12}, b:{hip:[66,73]}, props:[['line',34.7,30.7,65.7,88.8,1.8],['pad','to',-1,5.6,.05,1.05],['line',78.5,87.5,88.5,82.2,2.6]]});
+  S('legpress',{ecc:1, kh:[-1,-1], a:{hip:[40,80], to:-50, foot:[66,60], ft:35, ua:170, fa:140}, b:{foot:[50,68]}, props:[['pad','to',-1,5.6,-.1,1],['line',33,86,47,86,3],['plate','toe',125,15,[-1.5,-2.5]]]});
+  S('legpress_calf',{base:'legpress', ecc:0, a:{foot:[65,61], ft:18}, b:{foot:[65.6,60.5], ft:56}});
+  S('rdl',{ecc:1, a:{hip:[54,57], to:2, foot:[56,92]}, b:{hip:[44,60], to:72}, props:[['bar','wr',7.5]]});
+  S('rdl_db',{base:'rdl', props:DB}); S('rdl_kb',{base:'rdl', props:KB});
+  S('dead',{a:{hip:[44,68], to:50, foot:[56,92]}, b:{hip:[55,57], to:0}, props:[['bar','wr',8.5]]});
+  S('dead_low',{base:'dead', a:{hip:[43,70], to:56}});
+  S('pullthru',{a:{hip:[42,60], to:65, foot:[56,92], hand:[48,69.5]}, b:{hip:[54,57], to:0, hand:[54.5,58.5]}, props:[['cable','wr',6,86]]});
+  S('swing',{a:{hip:[43,60], to:62, foot:[56,92], ua:205, fa:205}, b:{hip:[55,57], to:-3, ua:95, fa:95}, props:KB});
+  S('clean',{still:2, ps:[{hip:[44,69], to:52, foot:[56,92], ua:180, fa:180}, {hip:[55,57.2], to:-4, ua:200, fa:150}, {hip:[52,62], to:6, ua:80, fa:-70}, {hip:[56,57], to:2}],
+    seq:[[0,0,.6,1,.5],[0,1,.45,2,1],[1,2,.3,3,1],[2,3,.5,3,1],[3,3,.5,3,.6],[3,0,1.1,1,.5]], props:[['bar','wr',7.5]]});
+  S('slrdl',{ecc:1, a:{hip:[54,57], to:2, foot:[56,92], th2:180, sh2:180}, b:{hip:[50,58], to:78, th2:262, sh2:264}, props:DB});
+  S('lunge',{ecc:1, a:{hip:[53,61], to:3, foot:[68,92], foot2:[38,90], ft2:150}, b:{hip:[53,75], to:6}, props:DB});
+  S('lunge_kb',{base:'lunge', props:KB});
+  S('bss',{ecc:1, a:{hip:[54,60], to:6, foot:[66,92], foot2:[30,74], ft2:250}, b:{hip:[52,75], to:14}, props:[['box',14,77,22,17],['db']]});
+  S('stepup',{a:{hip:[53,60], to:12, foot:[66,78], foot2:[46,92]}, b:{hip:[66,43], to:0, foot2:[63,78]}, props:[['box',58,80,24,14],['db']]});
+  S('legext',{a:{hip:[44,70], to:-12, th:92, sh:195, ua:172, fa:120}, b:{sh:100}, props:[...seat(44,70),['pad','to',-1,5.6,.1,1],['roll','an',1]]});
+  S('legcurl_seat',{a:{hip:[44,70], to:-12, th:92, sh:100, ua:172, fa:120}, b:{sh:215}, props:[...seat(44,70),['pad','to',-1,5.6,.1,1],['roll','an',-1],['roll','kn',1,2.4]]});
+  S('legcurl_prone',{a:{hip:[56,70], to:90, th:270, sh:270, ua:140, fa:205, hd:75}, b:{sh:390}, props:[...bench(30,80,75),['roll','an',-1]]});
+  S('nordic',{ecc:1, a:{hip:[50,72], to:0, th:180, sh:270, ua:130, fa:60}, b:{hip:[64.7,79.7], to:55, th:235, ua:150, fa:80}, props:[['roll','an',-1]]});
+  S('slide',{a:{hip:[52,87], to:270, foot:[86,91], ft:20, ua:95, fa:95}, b:{hip:[52,78], to:248, foot:[70,91]}});
+  S('calf',{a:{hip:[56.6,54.6], foot:[56.6,89.45], ft:75}, b:{hip:[58,49], foot:[58.4,83.7], ft:140}, props:[['box',59.5,89.8,12,5.2],['yoke']]});
+  S('calf_db',{base:'calf', props:[['box',59.5,89.8,12,5.2],['db']]});
+  S('calf_seat',{a:{hip:[42,72], to:0, foot:[60,91], ft:80, ua:170, fa:110}, b:{foot:[60,86.5], ft:128}, props:[['line',34,76.6,52,76.6,3],['line',44,77.5,44,94,1.6],['roll','kn',1,3.2],['box',60,91.5,10,2.5]]});
+  S('tib',{a:{hip:[40,59], to:-8, foot:[52,91.5], ft:100}, b:{ft:52}, props:[['line',30,18,30,94,2.2]]});
+  S('thrust',{a:{hip:[50,84], to:-53, foot:[72,90], ua:125, fa:125}, b:{hip:[54,72], to:-90, ua:95, fa:95}, props:[['box',10,76,24,18],['bar','hip',8,[0,-2.5]]]});
+  S('thrust_m',{base:'thrust', props:[['box',10,76,24,18],['hpad']]});
+  S('bridge',{a:{hip:[50,88], to:-84, foot:[68,91], ua:100, fa:96}, b:{hip:[50,77], to:-114}});
+  S('backext',{ecc:1, a:{hip:[56,62], to:45, th:225, sh:225, ft:135, ua:225, fa:55}, b:{to:125, ua:305, fa:135}, props:[['pad','th',1,5,-.2,.3],['line',55,70,49,94,1.8],['line',27,91,36,82,2.6]]});
+  /* push */
+  S('bench',{ecc:1, a:{hip:[62,72], to:270, foot:[84,92], hand:[42,49.5]}, b:{hand:[46,65.5]}, props:[...bench(28,72,76),['bar','wr',7.5]]});
+  S('bench_db',{base:'bench', props:[...bench(28,72,76),['db']]});
+  S('floorpress',{ecc:1, a:{hip:[62,90], to:270, foot:[82,92], hand:[42,67.5]}, b:{hand:[47,81]}, props:DB});
+  S('incline',{ecc:1, a:{hip:[58,78], to:-48, foot:[80,92], hand:[43,41.5]}, b:{hand:[47,58]}, props:[['pad','to',-1,5.6,-.05,1.2],['line',52,83,66,83,3],['line',59,84,59,94,1.6],['db']]});
+  S('incline_bb',{base:'incline', props:[['pad','to',-1,5.6,-.05,1.2],['line',52,83,66,83,3],['line',59,84,59,94,1.6],['bar','wr',7.5]]});
+  S('mpress',{a:{hip:[44,72], to:-6, th:92, sh:182, hand:[52,53.5]}, b:{hand:[64,52.5]}, props:[...seat(44,72),['pad','to',-1,5.6,.05,1.05],['lever',62,20]]});
+  S('mpress_inc',{base:'mpress', a:{hand:[50,50]}, b:{hand:[59,37]}});
+  S('pushup',{ecc:1, a:{hip:[52.7,77.2], to:67, foot:[21,89], ft:160, hand:[72,92], hd:50}, b:{hip:[55.75,86.86], to:83.2, hd:66}});
+  S('pushup_up',{ecc:1, a:{hip:[56.95,70.1], to:86.9, foot:[22,72], ft:160, hand:[78,92], hd:70}, b:{hip:[56.05,80.1], to:103.4, hd:86}, props:[['box',10,77,20,17]]});
+  S('ohp',{a:{hip:[50,72], to:-4, th:92, sh:182, hand:[52,47.5]}, b:{hand:[50.5,28.5]}, props:[...seat(50,72),['pad','to',-1,5.6,.05,1],['db']]});
+  S('ohp_m',{base:'ohp', props:[...seat(50,72),['pad','to',-1,5.6,.05,1],['lever',38,26]]});
+  S('landmine',{a:{hip:[50,58], to:6, foot:[53,92], foot2:[43,92], hand:[58,40.5]}, b:{hand:[69,23]}, props:[['lmbar',112,93]]});
+  S('dips',{ecc:1, eh:[-1,.3], a:{hip:[53.1,55.8], to:8, th:185, sh:240, hand:[56,58]}, b:{hip:[44.1,69.5], to:22, th:190, sh:250}, props:[['line',46,59.6,66,59.6,2.4],['line',58,60,58,94,1.8]]});
+  S('dips_band',{base:'dips', props:[['line',46,59.6,66,59.6,2.4],['line',58,60,58,94,1.8],['band',[56,59],'kn']]});
+  S('pushdown',{a:{hip:[50,57], to:8, foot:[52,92], ua:172, fa:50}, b:{fa:176}, props:[['cable','wr',72,6]]});
+  S('pushdown_band',{base:'pushdown', props:[['band','wr',[70,6]]]});
+  S('ohext',{a:{hip:[54,57], foot:[56,92], ua:-8, fa:215}, b:{fa:355}, props:DB});
+  S('ohext_c',{base:'ohext', props:[['cable','wr',20,90]]});
+  S('skull',{ecc:1, a:{hip:[62,72], to:270, foot:[84,92], ua:350, fa:350}, b:{ua:345, fa:250}, props:[...bench(28,72,76),['bar','wr',4.6]]});
+  S('curl',{a:{hip:[54,57], foot:[56,92], ua:178, fa:172}, b:{ua:172, fa:18}, props:DB});
+  S('curl_bar',{base:'curl', props:[['bar','wr',4.6]]});
+  S('curl_cable',{base:'curl', props:[['cable','wr',80,92]]});
+  S('curl_band',{base:'curl', props:[['band','wr','toe']]});
+  S('curl_inc',{a:{hip:[56,76], to:-35, th:85, sh:180, ua:182, fa:180}, b:{fa:28}, props:[['pad','to',-1,5.6,-.05,1.15],['line',50,81,66,81,3],['line',58,82,58,94,1.6],['db']]});
+  S('curl_pre',{a:{hip:[40,72], to:18, th:95, sh:185, ua:125, fa:122}, b:{fa:-8}, props:[['pad','ua',-1,3.8,-.1,1.35],['line',58,65,58,94,1.8],...seat(40,72),['bar','wr',4.6]]});
+  /* pull */
+  S('pullup',{a:{hip:[62,56], to:0, th:180, sh:198, hand:[62,12]}, b:{hip:[61.4,35.5], to:-12, th:172, sh:215}, props:[['fix',62,12]]});
+  S('pullup_as',{base:'pullup', a:{th:150, sh:265}, b:{th:150, sh:265}, props:[['fix',62,12],['pad','sh',1,3.8,0,.95]]});
+  S('pullup_band',{base:'pullup', props:[['fix',62,12],['band',[62,12],'toe']]});
+  S('pullup_neg',{base:'pullup', mode:'neg'});
+  S('hang',{mode:'hold', a:{hip:[62,56], to:0, th:180, sh:186, hand:[62,12]}, b:{hip:[62,54]}, props:[['fix',62,12]]});
+  S('kneeraise',{a:{hip:[62,56], to:0, th:180, sh:180, hand:[62,12]}, b:{hip:[63.5,55], to:-8, th:78, sh:186}, props:[['fix',62,12]]});
+  S('pulldown',{a:{hip:[50,74], to:-6, th:92, sh:182, hand:[52,30.5]}, b:{to:-14, hand:[53,50.5]}, props:[...seat(50,74),['roll','kn',1,3],['cable','wr',52,4],['bar','wr',1.7]]});
+  S('sapull',{a:{hip:[48,57], to:20, foot:[50,92], ua:55, fa:55}, b:{ua:166, fa:166}, props:[['cable','wr',86,6]]});
+  S('pullover',{ecc:1, a:{hip:[66,72], to:270, foot:[88,92], ua:355, fa:352}, b:{ua:282, fa:272}, props:[...bench(32,76,76),['db']]});
+  S('row_seat',{a:{hip:[44,74], to:2, foot:[76,80], ft:40, hand:[67,57]}, b:{to:-4, hand:[50,62]}, props:[['line',36,78.6,56,78.6,3],['line',46,79.5,46,94,1.6],['line',79,74,84,86,2.4],['cable','wr',104,60]]});
+  S('row_chest',{eh:[-1,-1], a:{hip:[44,74], to:55, foot:[22,91], ft:160, hand:[61,84.5], hd:40}, b:{hand:[57.5,68.5]}, props:[['pad','to',1,5.6,.25,1],['line',56,71,56,94,1.8],['db']]});
+  S('row_tbar',{eh:[-1,-1], a:{hip:[44,60], to:62, foot:[54,92], hand:[62.5,72.5]}, b:{hand:[58,61.5]}, props:[['tbar',14,93]]});
+  S('row_db',{eh:[0,-1], a:{hip:[46,58], to:82, foot:[42,92], th2:165, sh2:268, hand:[66.5,78], hand2:[67,77.5], hd:68}, b:{hand:[60,61]}, props:[...bench(50,88,78.5),['db']]});
+  S('row_kb',{base:'row_db', props:[...bench(50,88,78.5),['kb']]});
+  S('row_inv',{a:{hip:[55.1,83.2], to:76.6, foot:[22,91], ft:10, hand:[70,56], hd:60}, b:{hip:[53,74.4], to:61.8, hd:45}, props:[['line',70,57,70,94,1.6],['fix',70,56]]});
+  S('facepull',{eh:[-1,-1], a:{hip:[46,58], to:-3, foot:[49,92], foot2:[39,92], hand:[66,30.5]}, b:{hand:[51,30]}, props:[['cable','wr',104,24]]});
+  S('facepull_band',{base:'facepull', props:[['band','wr',[104,24]]]});
+  /* trunk and whole body */
+  S('abwheel',{ecc:1, a:{hip:[40,72], to:75, th:180, sh:270, hand:[61,88], hd:60}, b:{hip:[52,77], to:82, th:222.7, hand:[91,88], hd:70}, props:[['wheel']]});
+  S('deadbug',{a:{hip:[58,88], to:270, th:8, sh:98, th2:8, sh2:98, ua:0, fa:0, ua2:0, fa2:0}, b:{ua:-76, fa:-80, th2:82, sh2:86}});
+  S('crunch',{a:{hip:[50,72], to:12, th:186, sh:270, ua:55, fa:-60}, b:{hip:[48,73], to:78, th:192, ua:140, fa:20}, props:[['cable','wr',66,5]]});
+  S('pallof',{a:{hip:[52,58], to:0, foot:[58,92], foot2:[46,92], hand:[60,43]}, b:{hand:[74.5,40]}, props:[['ring']]});
+  S('carry',{mode:'walk', a:{hip:[56,58.4], to:2, foot:[65,92], ft:108, foot2:[47,91], ft2:140}, b:{foot:[47,91], ft:140, foot2:[65,92], ft2:108}, props:DB});
+  S('getup',{still:2, ps:[{hip:[60,88], to:270, foot:[80,92], foot2:[94.5,90], ft2:20, ua:0, fa:0, hand2:[61,93]}, {to:325, hand2:[44,93]}, {hip:[58,72], to:360, foot:[72,92], foot2:[41,90], ft2:250, hand2:[58,73.5]}, {hip:[58,57], foot:[60,92], foot2:[54,92], ft2:110, hand2:[58,58.5]}],
+    seq:[[0,0,.5,1,.5],[0,1,1,2,1],[1,2,1,2,1],[2,3,.9,2,1],[3,3,.7,3,1],[3,2,.9,3,.8],[2,1,.9,3,.8],[1,0,.9,1,.6]], props:KB});
+  /* seen from the front */
+  F('lateral',{a:{pel:[60,57], foot:[65,92], ua:172, fa:176}, b:{ua:94, fa:99}, props:DB});
+  F('lateral_c',{base:'lateral', a:{uaL:174, faL:177}, b:{uaL:174, faL:177}, props:[['cable','w',14,92]]});
+  F('lateral_m',{base:'lateral', props:[['roll','el',1,2.4]]});
+  F('lateral_band',{base:'lateral', props:[['band','wr','an2']]});
+  F('fly',{a:{pel:[60,57], foot:[66,92], hand:[90.5,40]}, b:{hand:[61.5,48.5]}, props:[['cable','w',102,12],['cable','wl',18,12]]});
+  F('fly_m',{a:{pel:[60,68], tk:.5, th:165, sh:180, hand:[89,49]}, b:{hand:[61.5,52]}, props:[['rect',50,44,20,30]]});
+  F('rearfly',{back:1, a:{pel:[60,57], ts:.55, foot:[66,92], hand:[62,66]}, b:{hand:[91,44]}, props:DB});
+  F('rearfly_m',{back:1, a:{pel:[60,68], tk:.5, th:165, sh:180, hand:[61.5,50]}, b:{hand:[90.5,46]}});
+  F('shrug',{back:1, a:{pel:[60,57], foot:[65,92], ua:176, fa:178, sr:0}, b:{sr:3.6}, props:DB});
+  F('abd',{a:{pel:[60,70], tk:.55, th:172, sh:180, ua:165, fa:150}, b:{th:128}, props:[['rect',50,46,20,30],['roll','kn',1,2.4]]});
+  F('add',{base:'abd', a:{th:128}, b:{th:172}, props:[['rect',50,46,20,30],['roll','kn',-1,2.4]]});
+  F('sidelunge',{ecc:1, a:{pel:[54,57], foot:[60,92], footL:[48,92]}, b:{pel:[82,73], tl:-6, foot:[92,92], footL:[48,92]}, props:DB});
+  F('chop',{mode:'sym', a:{pel:[60,58.5], foot:[68,92], sw:.35, tl:-12, hand:[44,22], handL:[44,22]}, b:{tl:12, hand:[77,52], handL:[77,52]}, props:[['cable','w',10,8]]});
+  F('twist',{mode:'sym', a:{pel:[60,76], tk:.5, sk:.5, th:150, sh:175, sw:.6, tl:-6, hand:[44,66], handL:[44,66]}, b:{tl:6, hand:[76,66], handL:[76,66]}, props:[['ball']]});
+  return P; })();
+function fgSegs(p){
+  if(p.seq) return p.seq.map(s=>({i:s[0], j:s[1], d:s[2], row:s[3], g:s[4]}));
+  if(p.mode==='neg') return [{i:1,j:1,d:.6,row:1,g:1},{i:1,j:0,d:3,row:2,g:1},{i:0,j:0,d:.5,row:3,g:.5},{i:0,j:1,d:.55,row:1,g:.35}];
+  if(p.mode==='hold') return [{i:0,j:1,d:1.1,row:1,g:.8},{i:1,j:1,d:1.6,row:2,g:1},{i:1,j:0,d:1.1,row:3,g:.8}];
+  if(p.mode==='walk') return [1,1,2,2,3,3].map((row,k)=>({i:k%2, j:1-k%2, d:.62, row, g:1}));
+  if(p.mode==='sym') return [{i:0,j:0,d:.35,row:1,g:.6},{i:0,j:1,d:.9,row:2,g:1},{i:1,j:1,d:.45,row:3,g:1},{i:1,j:0,d:.9,row:2,g:1},{i:0,j:0,d:.45,row:3,g:1}];
+  return p.ecc? [{i:0,j:0,d:.5,row:1,g:.45},{i:0,j:1,d:1.2,row:1,g:.7},{i:1,j:1,d:.3,row:1,g:.7},{i:1,j:0,d:.9,row:2,g:1},{i:0,j:0,d:.8,row:3,g:1}]
+               : [{i:0,j:0,d:.6,row:1,g:.45},{i:0,j:1,d:.9,row:2,g:1},{i:1,j:1,d:.8,row:3,g:1},{i:1,j:0,d:1.2,row:3,g:.7}];
+}
+/* a movement with what it builds on folded in: its poses, its timeline and its equipment */
+function formPat(id){ const p=FORM_PAT[id]; if(!p) return null; if(p._r) return p._r;
+  const base= p.base? formPat(p.base) : null, o=Object.assign({}, base, p); delete o._r; delete o.base;
+  if(p.ps){ let prev={}; o.poses=p.ps.map(q=>(prev=Object.assign({}, prev, q))); }
+  else if(p.a || p.b || !base){ o.a=Object.assign({}, base && base.a, p.a); o.bo=Object.assign({}, base && base.bo, p.b); o.poses=[o.a, Object.assign({}, o.a, o.bo)]; }
+  o.segs=fgSegs(o); o.dur=o.segs.reduce((t,s)=>t+s.d, 0); o.id=id;
+  return (p._r=o); }
+/* the figure at a moment of its loop; a negative time gives the still picture */
+function fgAt(P, t){ if(t<0) return {pose:P.poses[P.still==null? 1 : P.still], row:0, g:1};
+  let u=t%P.dur; for(const s of P.segs){ if(u<s.d || s===P.segs[P.segs.length-1]){ const k=Math.min(1, u/s.d), e=k*k*(3-2*k); return {pose: s.i===s.j? P.poses[s.i] : fgMix(P.poses[s.i], P.poses[s.j], e), row:s.row, g:s.g}; } u-=s.d; } }
+function fgDraw(P, pose, lit, g){ return `<line x1="4" y1="95" x2="116" y2="95" stroke="${FG_C.floor}" stroke-width="1.4" stroke-linecap="round"/>`+(P.v==='f'? fgDrawFront(P, pose, lit, g) : fgDrawSide(P, pose, lit, g)); }
+
+/* ----- the lifts: movement, then how to set up or lower, what to move, what to squeeze ----- */
+const FORM=(()=>{ const M={}, put=(names, pat, a, b, c)=>names.split('|').forEach(n=>{ M[n]=[pat, a, b, c]; });
+  put('Trap Bar Deadlift','dead','Hips back, chest up, arms long','Push the floor away','Stand tall, squeeze the glutes');
+  put('Trap Bar DL (low handles)','dead_low','Hips lower, back flat','Push the floor away','Stand tall, squeeze the glutes');
+  put('Romanian Deadlift','rdl','Soft knees, hips go back','Bar slides down the thighs','Hamstrings load, glutes finish');
+  put('DB RDL','rdl_db','Soft knees, hips go back','Bells stay close to the legs','Hamstrings load, glutes finish');
+  put('KB RDL','rdl_kb','Soft knees, hips go back','Bell stays close to the legs','Hamstrings load, glutes finish');
+  put('Single-Leg RDL','slrdl','Hips square to the floor','Back leg reaches long','Squeeze the standing glute');
+  put('Hack Squat|Pendulum Squat','hack','Back on the pad, sink deep','Push the platform away','Quads drive, knees track toes');
+  put('Leg Press','legpress','Hips stay down on the seat','Push the plate away','Quads drive, no hard lockout');
+  put('Belt Squat','squat_belt','Stay tall, light on the handle','Push the floor away','Quads drive, hips stay under');
+  put('Front Squat','squat','Elbows high, sit straight down','Push the floor away','Brace the abs, quads drive');
+  put('Goblet Squat','squat_gob','Bell at the chest, sit deep','Push the floor away','Chest tall, quads drive');
+  put('DB Goblet Squat','squat_gobd','Dumbbell at chest, sit deep','Push the floor away','Chest tall, quads drive');
+  put('Bulgarian Split Squat','bss','Back foot up, drop straight','Push through the front foot','Front glute and quad work');
+  put('KB Split Squat','lunge_kb','Long stance, back knee drops','Push through the front foot','Front glute and quad work');
+  put('Reverse Lunge','lunge','Step back long, chest tall','Push through the front foot','Front glute and quad work');
+  put('Walking Lunge','lunge','Long step, knee over toes','Push into the next step','Front glute and quad work');
+  put('KB Walking Lunge','lunge_kb','Long step, knee over toes','Push into the next step','Front glute and quad work');
+  put('Step-up','stepup','Whole foot on the box','Stand up on the top leg','No push from the floor leg');
+  put('Leg Extension','legext','Knees at the machine pivot','Kick the pad up, pause','Squeeze the quads a beat');
+  put('Side Lunge','sidelunge','Step wide, sit into that hip','Push the floor away, return','Inner thigh stretches, drives');
+  put('Standing Calf Raise','calf','Heels low off the step','Rise high, pause on top','Squeeze calves, lower slow');
+  put('DB Calf Raise','calf_db','Heels low off the step','Rise high, pause on top','Squeeze calves, lower slow');
+  put('Leg Press Calf Raise','legpress_calf','Balls of feet low on the plate','Push with the toes, pause','Squeeze calves, full stretch');
+  put('Seated Calf Raise','calf_seat','Pad on knees, heels hang low','Drive the knees up, pause','Squeeze calves, lower slow');
+  put('Tibialis Raise','tib','Back on wall, heels out front','Pull the toes to the shins','Squeeze the shins on top');
+  put('Ab Wheel','abwheel','Ribs down, hips tucked','Roll out, pull the wheel back','Abs pull, not the hips');
+  put('Dead Bug','deadbug','Low back pressed to the floor','Reach opposite arm and leg','Abs hold the back down');
+  put('Hanging Knee Raise','kneeraise','Hang long, no swing','Curl the knees past the hips','Roll the pelvis, squeeze abs');
+  put('Cable Ab Crunch','crunch','Hips stay over the knees','Elbows toward the knees','Round the spine, squeeze abs');
+  put('Pallof Press','pallof','Side-on to the cable, brace','Press straight out, hold','Do not let it turn you');
+  put('Cable Woodchop','chop','Arms long, hips turn too','Pull across to the far hip','Squeeze the side abs');
+  put('Barbell Bench','bench','Blades pinned, bar to chest','Push yourself off the bar','Chest squeezes, elbows under');
+  put('DB Bench Press','bench_db','Blades pinned, elbows 45°','Press up and slightly in','Squeeze the chest on top');
+  put('Machine Chest Press','mpress','Handles mid-chest, blades back','Push the handles away','Squeeze chest, shoulders down');
+  put('Incline DB Press','incline','Blades pinned, bells by chest','Press up over the shoulders','Squeeze the upper chest');
+  put('Incline Barbell','incline_bb','Blades pinned, bar to collar','Push yourself off the bar','Squeeze the upper chest');
+  put('Incline Machine','mpress_inc','Handles at upper chest','Push up and away','Squeeze the upper chest');
+  put('Cable Fly','fly','Soft elbows, open wide','Sweep the hands together','Squeeze chest, open slow');
+  put('Pec Deck','fly_m','Sit tall, soft elbows','Sweep the handles together','Squeeze chest, open slow');
+  put('Assisted Pull-up','pullup_as','Start from a full hang','Drive elbows to the ribs','Chest to bar, squeeze lats');
+  put('Pull-up','pullup','Start from a full hang','Drive elbows to the ribs','Chest to bar, squeeze lats');
+  put('Band Pull-up','pullup_band','Start from a full hang','Drive elbows to the ribs','Chest to bar, squeeze lats');
+  put('Pull-up Negatives','pullup_neg','Step or jump to the top','Lower for 3 to 5 seconds','Lats brake you all the way');
+  put('Lat Pulldown','pulldown','Lean back a touch, chest up','Pull the bar to the chest','Elbows down, squeeze lats');
+  put('Neutral-Grip Pulldown','pulldown','Lean back a touch, chest up','Pull handles to the chest','Elbows to ribs, squeeze lats');
+  put('Straight-Arm Pulldown','sapull','Arms long, slight hinge','Sweep the bar to the thighs','Lats pull, arms stay straight');
+  put('Chest-Supported Row','row_chest','Chest on pad, arms hang long','Pull elbows past the ribs','Squeeze the shoulder blades');
+  put('Seated Cable Row','row_seat','Tall chest, reach long first','Pull the handle to the belly','Squeeze blades, no lean back');
+  put('T-Bar Row','row_tbar','Flat back, hips hinged','Pull the bar to the chest','Squeeze the shoulder blades');
+  put('DB Row','row_db','Flat back, hand on the bench','Pull the bell to the hip','Elbow past ribs, squeeze lat');
+  put('KB Row','row_kb','Flat back, hand on the bench','Pull the bell to the hip','Elbow past ribs, squeeze lat');
+  put('Inverted Row','row_inv','Body in one straight line','Pull the chest to the bar','Squeeze the shoulder blades');
+  put('DB Shoulder Press','ohp','Ribs down, bells at the ears','Press straight up','Finish over ears, no arch');
+  put('Machine Shoulder Press','ohp_m','Ribs down, handles at ears','Push the handles straight up','Shoulders squeeze, no arch');
+  put('Arnold Shoulder Press','ohp','Start with palms facing you','Turn the palms out, press up','Finish over the ears');
+  put('Landmine Press','landmine','Split stance, bar at shoulder','Press up and forward','Reach long, ribs stay down');
+  put('Lateral Raise','lateral','Lean in a touch, soft elbows','Lift the bells out wide','Lead with elbows, stop level');
+  put('Cable Lateral','lateral_c','Stand tall, soft elbow','Lift the handle out wide','Lead with elbow, stop level');
+  put('Machine Lateral','lateral_m','Elbows on pads, sit tall','Lift the pads with the elbows','Side delts work, traps quiet');
+  put('Band Lateral Raise','lateral_band','Stand on band, soft elbows','Lift the hands out wide','Lead with elbows, stop level');
+  put('Face Pull','facepull','Arms long, rope at eye level','Pull apart toward the ears','Elbows high, rear delts work');
+  put('Band Face Pull','facepull_band','Arms long, band at eye level','Pull apart toward the ears','Elbows high, rear delts work');
+  put('Reverse Pec Deck','rearfly_m','Chest on pad, arms long','Sweep handles out and back','Rear delts work, traps quiet');
+  put('Rear Delt Fly','rearfly','Hinge over, flat back','Sweep the bells out wide','Squeeze rear delts, pause');
+  put('DB Shrug','shrug','Stand tall, arms long','Shoulders straight to ears','Squeeze traps, lower slow');
+  put('Dead Hang','hang','Full grip, thumbs around','Shoulders down from the ears','Ribs down, breathe, hang long');
+  put('45° Back Extension','backext','Pad below the hip crease','Lift to one straight line','Squeeze glutes, no over-arch');
+  put('Cable Pull-Through','pullthru','Face away, rope between legs','Drive the hips forward','Squeeze glutes, arms just hold');
+  put('Seated Leg Curl','legcurl_seat','Knees at pivot, pad on thighs','Pull heels under the seat','Hamstrings squeeze, slow back');
+  put('Leg Curl','legcurl_prone','Hips pressed into the pad','Pull heels to the glutes','Hamstrings squeeze, slow back');
+  put('Nordic Curl','nordic','Ankles locked, hips straight','Lower as slow as you can','Hamstrings brake the fall');
+  put('Hip Thrust','thrust','Back on bench, chin tucked','Drive hips up to a flat line','Squeeze glutes hard, ribs down');
+  put('Machine Hip Thrust','thrust_m','Back on pad, chin tucked','Drive hips up to a flat line','Squeeze glutes hard, ribs down');
+  put('Glute Bridge','bridge','Feet close, low back flat','Drive hips up through heels','Squeeze glutes, pause on top');
+  put('Hip Adduction','add','Sit tall, back on the pad','Squeeze the pads together','Inner thighs pause, open slow');
+  put('Hip Abduction','abd','Sit tall, back on the pad','Push the pads apart','Outer hips pause, close slow');
+  put('Biceps Curl','curl','Elbows pinned at the ribs','Curl bells to the shoulders','Squeeze biceps, lower for 3');
+  put('Hammer Curl','curl','Thumbs up, elbows pinned','Curl bells to the shoulders','Biceps and forearms squeeze');
+  put('Barbell Curl','curl_bar','Elbows pinned at the ribs','Curl the bar to the shoulders','Squeeze biceps, lower for 3');
+  put('Cable Curl','curl_cable','Elbows pinned at the ribs','Curl handle to the shoulders','Squeeze biceps, lower for 3');
+  put('Band Curl','curl_band','Stand on band, elbows pinned','Curl hands to the shoulders','Squeeze biceps, lower slow');
+  put('Incline DB Curl','curl_inc','Arms hang straight down','Curl, elbows stay back','Stretch low, squeeze high');
+  put('Preacher Curl','curl_pre','Armpits on top of the pad','Curl the bar to the shoulders','Squeeze, lower all the way');
+  put('Overhead Extension','ohext_c','Elbows beside the ears','Straighten arms to the ceiling','Stretch deep, squeeze triceps');
+  put('DB Overhead Extension','ohext','Elbows beside the ears','Straighten arm to the ceiling','Stretch deep, squeeze triceps');
+  put('Triceps Pushdown','pushdown','Elbows pinned at the ribs','Push the bar to the thighs','Lock out, squeeze triceps');
+  put('Band Pushdown','pushdown_band','Elbows pinned at the ribs','Push the band to the thighs','Lock out, squeeze triceps');
+  put('Skullcrusher','skull','Arms tilted, bar to forehead','Press the bar back up','Elbows narrow, squeeze triceps');
+  put('Dips','dips','Shoulders down, lean in','Push the bars down','Lock out, triceps and chest');
+  put('Band Dip','dips_band','Shoulders down, lean in','Push the bars down','Lock out, triceps and chest');
+  put('Turkish Get-up','getup','Eyes on the bell, arm locked','Elbow, hand, knee, stand','Shoulder packed under the bell');
+  put('Kettlebell Swing','swing','Hike the bell back','Snap the hips, bell floats','Squeeze glutes, arms are ropes');
+  put('Power Clean','clean','Flat back, bar over mid-foot','Jump the bar up, keep it close','Catch high, elbows up fast');
+  put('Farmer Carry','carry','Stand tall, shoulders down','Short quick steps','Crush the handles, ribs down');
+  put('Suitcase Carry','carry','One bell, stand dead level','Short quick steps','Far-side abs stop the lean');
+  put('DB Floor Press','floorpress','Blades pinned, elbows 45°','Press the bells straight up','Squeeze chest, pause on floor');
+  put('Push-up','pushup','One line, chest to the floor','Push the floor away','Squeeze chest, ribs down');
+  put('Feet-Up Push-up','pushup_up','Feet on bench, one line','Push the floor away','Squeeze the upper chest');
+  put('DB Pullover','pullover','Hips down, reach back','Pull the bell over the chest','Lats stretch, then squeeze');
+  put('Sliding Leg Curl','slide','Hips up, heels on sliders','Pull heels to the glutes','Hips high, hamstrings squeeze');
+  put('Med Ball Twist','twist','Lean back, chest tall','Turn the ball side to side','Shoulders turn, side abs drive');
+  return M; })();
+function formOf(name){ const f=FORM[name], P= f && formPat(f[0]); return P? {P, id:f[0], cues:f.slice(1)} : null; }
+function formLit(name){ const m=musOf(name), o={}; for(const k of m.s) o[k]=.5; for(const k of m.p) o[k]=1; return o; }
+/* a heavy lift (the rep range tops out at 6 or fewer): attention on what you move. Anything lighter: attention on the muscle. Cue 2 or cue 3. */
+function formFocus(v, px){ return (v && v.mode!=='time' && px && num(px.rh)>0 && num(px.rh)<=6)? 2 : 3; }
+function formSVG(name, t){ const f=formOf(name); if(!f) return ''; const st=fgAt(f.P, t==null? -1 : t); return fgDraw(f.P, st.pose, formLit(name), st.g); }
+/* how many sets and warm-ups are logged on a lift; the figure is shown in full until the first one, then folds to one line */
+let FORM_OPEN=null;   // {n, at}: opened by hand on lift n with `at` sets logged; lapses when the next set is logged
+function formDone(sl){ return sl? (sl.sets||[]).filter(x=>x.done).length+(sl.wu||[]).filter(x=>x.done).length : 0; }
+function formIsOpen(sl, v){ const k=formDone(sl); return k===0 || !!(FORM_OPEN && FORM_OPEN.n===v.n && FORM_OPEN.at===k); }
+function formFigHTML(v, px, open){ const f=formOf(v.n); if(!f) return ''; const m=musOf(v.n), foc=formFocus(v, px), lab=k=>MUS_LABEL[k].toLowerCase();
+  const mus=`<div class="fm"><b>${esc(m.p.map(lab).join(' · '))}</b>${m.s.length? ' · '+esc(m.s.map(lab).join(', ')) : ''}</div>`, key=`onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();formTap();}"`;
+  if(open===false) return `<div class="formfig mini" id="formfig" data-n="${esc(v.n)}" data-mini="1" role="button" tabindex="0" aria-label="Show the movement and its cues" onclick="formTap()" ${key}>
+    <svg viewBox="0 0 120 100" aria-hidden="true">${formSVG(v.n)}</svg><div class="fc"><div class="fl">${esc(f.cues[foc-1])}</div>${mus}</div><span class="fx">form ▸</span></div>`;
+  return `<div class="formfig" id="formfig" data-n="${esc(v.n)}" role="button" tabindex="0" aria-label="Play the movement again" onclick="formTap()" ${key}>
+    <svg id="formsvg" viewBox="0 0 120 100" aria-hidden="true">${formSVG(v.n)}</svg>
+    <div class="fc">${mus}<ol class="fq">${f.cues.map((c,k)=>`<li id="fq${k+1}"${k+1===foc? ' class="foc"' : ''}>${esc(c)}</li>`).join('')}</ol>
+      <div class="ff">${foc===2? 'Heavy set · think the move, in bold' : 'Lighter set · think the squeeze, in bold'}</div></div></div>`; }
+/* the figure plays three times when a lift comes up, then rests on its still picture; a tap plays it again */
+let FORM_RUN=null, FORM_RAF=0;
+function formPaint(t){ const el=$('formsvg'), f= FORM_RUN && formOf(FORM_RUN.n); if(!el || !f) return false;
+  const st=fgAt(f.P, t); el.innerHTML=fgDraw(f.P, st.pose, formLit(FORM_RUN.n), st.g);
+  for(let k=1;k<=3;k++){ const li=$('fq'+k); if(li) li.classList.toggle('on', st.row===k); } return true; }
+function formTick(now){ FORM_RAF=0; if(!FORM_RUN || FORM_RUN.done || FORM_RUN.t0==null) return; const f=formOf(FORM_RUN.n); if(!f || !$('formsvg')){ FORM_RUN=null; return; }
+  const t=(now-FORM_RUN.t0)/1000; if(t>=FORM_RUN.loops*f.P.dur){ FORM_RUN.done=true; formPaint(-1); return; }
+  if(now-(FORM_RUN.last||0)>=30){ FORM_RUN.last=now; formPaint(t); } FORM_RAF=requestAnimationFrame(formTick); }
+function formStart(again){ const el=$('formfig'); if(!el || el.dataset.mini){ if(!el) FORM_RUN=null; return; } const n=el.dataset.n;
+  const still= typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(still){ if(!FORM_RUN || FORM_RUN.n!==n) FORM_RUN={n, done:true, flip:1}; else if(again) FORM_RUN.flip=1-FORM_RUN.flip;
+    const f=formOf(n), el2=$('formsvg'); if(f && el2) el2.innerHTML=fgDraw(f.P, f.P.poses[FORM_RUN.flip? (f.P.still==null? 1 : f.P.still) : 0], formLit(n), 1); return; }
+  if(again || !FORM_RUN || FORM_RUN.n!==n) FORM_RUN={n, t0:performance.now(), loops:3};
+  if(FORM_RUN.done){ formPaint(-1); return; }
+  if(!FORM_RAF) FORM_RAF=requestAnimationFrame(formTick); }
+function formTap(){ const el=$('formfig'); if(el && el.dataset.mini){ const {sl, v}=gymCur(); FORM_OPEN={n:v.n, at:formDone(sl)}; FORM_RUN=null; renderGym(); return; } formStart(true); }
+/* ===== end of the form figure ===== */
+/* ===== the loader: on a bar or a plate-loaded machine the drawing is the control =====
+   Tap a plate on the rack and it slides on. Tap the drawing and the outside one comes off, as on a real sleeve.
+   A set stores only its total. LOADER remembers the order the plates went on for the lift on screen, so the bar shows
+   what was put on it; a weight reached any other way (the stepper, typing, the next warm-up) shows the standard loading. */
+let LOADER=null;   // {key, side:[plates, inside first], fresh}
+function loaderSpec(v){
+  if(!v) return null;
+  if(v.mode==='bb' || v.mode==='trap') return {sides:2, base:loadBase(v.mode), what:'bar'};
+  if(v.mode==='plate'){ const k=sledKind(v.n); return {sides: k==='sled'? 2 : 1, base:0, kind:k, what: k==='sled'? 'sled' : k==='belt'? 'pin' : 'bar'}; }
+  return null;
+}
+/* what is on it at this weight: the plates as they were tapped on, if they still add up to it; otherwise the standard loading */
+function loaderNow(v, w, own){
+  const sp=loaderSpec(v), per=(num(w)-sp.base)/sp.sides;
+  if(per<-1e-9) return {side:[], rem:0, under:true};
+  if(own && Math.abs(own.reduce((a,b)=>a+b,0)-per)<1e-6) return {side:own.slice(), rem:0, own:true};
+  const g=ivBars_greedy(per, ivBars_plates(vizCfg()));
+  return {side:g.stack, rem:Math.round(g.left*sp.sides*100)/100};
+}
+function loaderTotal(sp, side){ return Math.round((sp.base+sp.sides*side.reduce((a,b)=>a+b,0))*100)/100; }
+/* a blank or too-light weight starts from the empty bar; a remainder that no plate makes is dropped, because only whole plates go on */
+function loaderAdd(v, w, p, own){
+  const sp=loaderSpec(v), cur=(w===''||w==null)? sp.base : Math.max(sp.base, num(w)), side=loaderNow(v, cur, own).side.concat([num(p)]);
+  return {w:loaderTotal(sp, side), side};
+}
+function loaderPop(v, w, own){
+  const sp=loaderSpec(v); if(w===''||w==null) return null;
+  const now=loaderNow(v, num(w), own); if(!now.side.length) return null;
+  const side=now.side.slice(0,-1); return {w:loaderTotal(sp, side), side};
+}
+function loaderKeyOf(d, v){ return (d.session||'')+':'+((d.cur&&d.cur.i)|0)+':'+v.n; }
+function loaderMem(v){ return (LOADER && DRAFT && LOADER.key===loaderKeyOf(DRAFT, v))? LOADER.side : null; }
+function loaderHTML(v, w){
+  const sp=loaderSpec(v); if(!sp) return '';
+  const W=(w===''||w==null)? sp.base : num(w), now=loaderNow(v, W, loaderMem(v)), pair=sp.sides===2, can=now.side.length>0, out= sp.kind==='belt'? 'top' : 'outside';
+  const fresh=!!(LOADER && LOADER.fresh && now.own); if(LOADER) LOADER.fresh=false;
+  const cfg=Object.assign(vizCfg(), {grow:true, fresh}, now.own? {stack:now.side} : {});
+  let pic=''; try{ pic= v.mode==='bb'? vizBarbell(W, cfg) : v.mode==='trap'? vizTrap(W, cfg) : vizSled(W, sp.kind, cfg); }catch(e){ console.warn('loader drawing failed', v && v.n, e); }
+  const rack=ivBars_plates(cfg).map(p=>{ const st=ivBars_style(p), d=Math.round(26+st[1]*0.32), n=ivBars_fmt(p);
+    return `<button class="ld-pl" onclick="loadAdd(${p})" aria-label="Put ${pair? 'a pair of '+n+'s' : 'a '+n} on"><i style="background:${st[0]};width:${d}px;height:${d}px">${n}</i></button>`; }).join('');
+  return `<div class="loader"><div class="ld-pic" role="button" tabindex="0" aria-disabled="${can? 'false' : 'true'}" aria-label="Take the ${out} ${pair? 'pair' : 'plate'} off" onclick="loadPop()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();loadPop();}">${pic}</div>
+    <div class="ld-rack">${rack}</div>
+    <div class="ld-hint">${pair? `Tap a plate: a pair slides on. Tap the ${sp.what}: the outside pair comes off.` : `Tap a plate: it slides on. Tap the ${sp.what}: the ${out} one comes off.`}</div></div>`;
+}
+function loadBuzz(){ try{ const ua=navigator.userActivation; if(navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(12); }catch(e){} }
+function loadApply(r, fresh){ const {d, v, set}=gymCur(); set.w=r.w; set.auto=false; LOADER={key:loaderKeyOf(d, v), side:r.side, fresh:!!fresh}; saveDraft(); renderGym(); loadBuzz(); }
+function loadAdd(p){ const {v, set}=gymCur(); if(!loaderSpec(v)) return; const el=$('gym-w'); loadApply(loaderAdd(v, el? el.value : set.w, p, loaderMem(v)), true); }
+function loadPop(){ const {v, set}=gymCur(); if(!loaderSpec(v)) return; const el=$('gym-w'), r=loaderPop(v, el? el.value : set.w, loaderMem(v)); if(r) loadApply(r, false); }
+
 /* ===== equipment drawings (pure: numbers in, HTML out) ===== */
 /* ----- equipment: bars ----- */
 // Plate-loaded equipment visuals: trap bar, sleds, belt squat, landmine, T-bar row.
@@ -1541,7 +2003,7 @@ function equipViz(v, w, o){
 // Pure functions: numbers + cfg in, HTML string out.
 
 const ivBars_DEFAULT_PLATES = [45, 35, 25, 10, 5, 2.5];
-// [color, diameter px, thickness px] - identical to the barbell's PLATE_STYLE
+// [color, diameter px, thickness px]
 const ivBars_PLATE_STYLE = { 45: ['#d9534f', 60, 13], 35: ['#f0c33c', 54, 12], 25: ['#3ec487', 46, 11], 10: ['#5b9bd5', 36, 9], 5: ['#e7ecf3', 28, 8], 2.5: ['#8b95a6', 22, 7] };
 const ivBars_COL = { bar: '#9aa3b2', sleeve: '#c3cad6', collar: '#aeb6c3', knurl: '#8d96a5', steel: '#6b7587', steelHi: '#8a93a3', body: '#2a323f', bodyLine: '#4a5466', pad: '#181d26', padLine: '#3a4454', rail: '#262e3a', ink: '#0b0d12' };
 const ivBars_GAP = 2;      // gap between plates, as on the barbell
@@ -1605,26 +2067,29 @@ function ivBars_stackLen(stack) {
 const ivBars_COLLAR = 4;
 // Collar + sleeve/horn + plates along a horizontal axis. x0 = inner face of the collar,
 // dir = +1 (load toward the right) or -1 (toward the left). Heaviest plate sits against the collar.
-function ivBars_horn(x0, cy, dir, stack, len) {
+function ivBars_horn(x0, cy, dir, stack, len, fresh) {
   const C = ivBars_COL, cw = ivBars_COLLAR;
   let s = '';
   const sx = dir > 0 ? x0 + cw : x0 - cw - len;
   s += ivBars_rect(sx, cy - 5.5, len, 11, C.sleeve, 2);
   s += ivBars_rect(dir > 0 ? x0 : x0 - cw, cy - 8, cw, 16, C.collar, 1.5);
   let x = x0 + dir * (cw + 1);
-  for (const p of stack) {
+  stack.forEach((p, i) => {
     const st = ivBars_style(p), h = st[1], t = st[2];
-    s += ivBars_plate(dir > 0 ? x : x - t, cy - h / 2, t, h, p, true);
+    const pl = ivBars_plate(dir > 0 ? x : x - t, cy - h / 2, t, h, p, true);
+    // fresh: the outside plate has just been put on, so it slides in from the end of the sleeve
+    s += fresh && i === stack.length - 1 ? `<g class="ivb-new" style="--dx:${dir * 18}px">${pl}</g>` : pl;
     x += dir * (t + ivBars_GAP);
-  }
+  });
   return s;
 }
 // Sleeve length: the nominal length unless the stack physically needs more.
 function ivBars_hornLen(stack, nominal) { return Math.max(nominal, 1 + ivBars_stackLen(stack) + 7); }
 
-function ivBars_svg(vbW, vbH, label, body, minY) {
+function ivBars_svg(vbW, vbH, label, body, minY, grow) {
   const y0 = minY || 0;
-  const maxW = Math.min(Math.ceil(vbW), Math.floor(vbW * ivBars_MAX_H / vbH));
+  // grow: the drawing is the control, so it takes the card's width up to the height cap
+  const maxW = grow ? Math.floor(vbW * ivBars_MAX_H / vbH) : Math.min(Math.ceil(vbW), Math.floor(vbW * ivBars_MAX_H / vbH));
   return `<svg class="ivb-svg" viewBox="0 ${ivBars_r(y0)} ${ivBars_r(vbW)} ${ivBars_r(vbH)}" style="width:100%;max-width:${maxW}px;height:auto" role="img" aria-label="${label}">${body}</svg>`;
 }
 
@@ -1635,16 +2100,61 @@ function ivBars_line(segs) {
 function ivBars_list(stack, plain) { return stack.map(ivBars_fmt).join(plain ? ' + ' : '&nbsp;+ '); }
 function ivBars_nb(s) { return s.replace(/ /g, '&nbsp;'); }
 
+// ---------- barbell (front view, both sleeves) ----------
+function vizBarbell(total, cfg) {
+  cfg = cfg || {};
+  const T = ivBars_num(total);
+  if (!(T > 0) && !cfg.grow) return '';
+  const barW = ivBars_num(cfg.bar) > 0 ? ivBars_num(cfg.bar) : 45;
+  const plates = ivBars_plates(cfg);
+  const per = (T - barW) / 2;
+  const under = per < -1e-9;
+  const g = under ? { stack: [], left: 0 } : cfg.stack ? { stack: cfg.stack, left: 0 } : ivBars_greedy(per, plates);
+  const rem = Math.round(g.left * 2 * 100) / 100;
+  const C = ivBars_COL;
+
+  const SH = 92, cw = ivBars_COLLAR;
+  const L = ivBars_hornLen(g.stack, 80);
+  const vbW = SH + 2 * (cw + L) + 4, vbH = 66;
+  const cx = vbW / 2, cy = vbH / 2;
+
+  let s = ivBars_rect(cx - SH / 2 - 2, cy - 3.5, SH + 4, 7, C.bar, 2);
+  // knurling either side of the smooth centre
+  for (const side of [-1, 1]) for (let k = 0; k < 7; k++) {
+    const x = ivBars_r(cx + side * (14 + k * 4));
+    s += `<line x1="${x}" x2="${x}" y1="${ivBars_r(cy - 3)}" y2="${ivBars_r(cy + 3)}" stroke="${C.knurl}" stroke-width="1"/>`;
+  }
+  s += ivBars_horn(cx - SH / 2, cy, -1, g.stack, L, cfg.fresh);
+  s += ivBars_horn(cx + SH / 2, cy, 1, g.stack, L, cfg.fresh);
+  s += `<text class="ivb-tag" x="${ivBars_r(cx)}" y="${ivBars_r(cy + 14)}" text-anchor="middle" dominant-baseline="central" font-size="8">${ivBars_fmt(barW)} LB</text>`;
+
+  const bw = ivBars_fmt(barW);
+  if (under) {
+    const label = `${ivBars_fmt(T)} lb is under the empty ${bw} lb bar`;
+    return `<div class="iv-bars"><div class="ivb-ghost">${ivBars_svg(vbW, vbH, label, s, 0, cfg.grow)}</div>` +
+      `<div class="ivb-line"><span class="ivb-under">${ivBars_fmt(T)}&nbsp;lb is under the empty bar (${bw}&nbsp;lb)</span></div></div>`;
+  }
+  const list = ivBars_list(g.stack), listA = ivBars_list(g.stack, true);
+  const loads = ivBars_fmt(barW + 2 * (per - g.left));
+  let label = listA ? `Barbell, ${ivBars_fmt(T)} lb: ${listA} lb per side on a ${bw} lb bar` : `Empty ${bw} lb bar, no plates`;
+  if (rem) label += `; ${ivBars_fmt(rem)} lb won't load, ${loads} lb on the bar`;
+  return `<div class="iv-bars">${ivBars_svg(vbW, vbH, label, s, 0, cfg.grow)}` + ivBars_line([
+    `per&nbsp;side:&nbsp;<b>${list || 'nothing'}</b>`,
+    rem ? `<span class="ivb-warn">${ivBars_nb(`${ivBars_fmt(rem)} lb won't load`)} ${ivBars_nb(`(${loads} on the bar)`)}</span>` : '',
+    ivBars_nb(`bar ${bw} lb`)
+  ]) + '</div>';
+}
+
 // ---------- trap bar (top-down) ----------
 function vizTrap(total, cfg) {
   cfg = cfg || {};
   const T = ivBars_num(total);
-  if (!(T > 0)) return '';
+  if (!(T > 0) && !cfg.grow) return '';
   const barW = ivBars_num(cfg.trapBar) > 0 ? ivBars_num(cfg.trapBar) : 60;
   const plates = ivBars_plates(cfg);
   const per = (T - barW) / 2;
   const under = per < -1e-9;
-  const g = under ? { stack: [], left: 0 } : ivBars_greedy(per, plates);
+  const g = under ? { stack: [], left: 0 } : cfg.stack ? { stack: cfg.stack, left: 0 } : ivBars_greedy(per, plates);
   const rem = Math.round(g.left * 2 * 100) / 100;
   const C = ivBars_COL;
 
@@ -1658,8 +2168,8 @@ function vizTrap(total, cfg) {
   // sleeves first so the frame overlaps the stub joint
   s += ivBars_rect(cx - hx - STUB, cy - 4, STUB + 4, 8, C.bar, 2);
   s += ivBars_rect(cx + hx - 4, cy - 4, STUB + 4, 8, C.bar, 2);
-  s += ivBars_horn(cx - hx - STUB, cy, -1, g.stack, L);
-  s += ivBars_horn(cx + hx + STUB, cy, 1, g.stack, L);
+  s += ivBars_horn(cx - hx - STUB, cy, -1, g.stack, L, cfg.fresh);
+  s += ivBars_horn(cx + hx + STUB, cy, 1, g.stack, L, cfg.fresh);
   const pts = [[cx - hx, cy], [cx - hx + D, cy - hy], [cx + hx - D, cy - hy], [cx + hx, cy], [cx + hx - D, cy + hy], [cx - hx + D, cy + hy]]
     .map(p => ivBars_r(p[0]) + ',' + ivBars_r(p[1])).join(' ');
   s += `<polygon points="${pts}" fill="none" stroke="${C.bar}" stroke-width="6" stroke-linejoin="round"/>`;
@@ -1674,14 +2184,14 @@ function vizTrap(total, cfg) {
   const tb = ivBars_fmt(barW);
   if (under) {
     const label = `${ivBars_fmt(T)} lb is under the empty ${tb} lb trap bar`;
-    return `<div class="iv-bars"><div class="ivb-ghost">${ivBars_svg(vbW, vbH, label, s)}</div>` +
+    return `<div class="iv-bars"><div class="ivb-ghost">${ivBars_svg(vbW, vbH, label, s, 0, cfg.grow)}</div>` +
       `<div class="ivb-line"><span class="ivb-under">${ivBars_fmt(T)}&nbsp;lb is under the empty trap&nbsp;bar (${tb}&nbsp;lb)</span></div></div>`;
   }
   const list = ivBars_list(g.stack), listA = ivBars_list(g.stack, true);
   const loads = ivBars_fmt(barW + 2 * (per - g.left));
   let label = listA ? `Trap bar, ${ivBars_fmt(T)} lb: ${listA} lb per side on a ${tb} lb bar` : `Empty ${tb} lb trap bar, no plates`;
   if (rem) label += `; ${ivBars_fmt(rem)} lb won't load, ${loads} lb on the bar`;
-  return `<div class="iv-bars">${ivBars_svg(vbW, vbH, label, s)}` + ivBars_line([
+  return `<div class="iv-bars">${ivBars_svg(vbW, vbH, label, s, 0, cfg.grow)}` + ivBars_line([
     `per&nbsp;side:&nbsp;<b>${list || 'nothing'}</b>`,
     rem ? `<span class="ivb-warn">${ivBars_nb(`${ivBars_fmt(rem)} lb won't load`)} ${ivBars_nb(`(${loads} on the bar)`)}</span>` : '',
     ivBars_nb(`trap bar ${tb} lb`)
@@ -1696,19 +2206,20 @@ function vizSled(total, kind, cfg) {
   const k = /^belt/.test(kn) ? 'belt' : /^landmine/.test(kn) ? 'landmine' : /^tbar/.test(kn) ? 'tbar' : 'sled';
   const T = Math.max(0, ivBars_num(total));
   const plates = ivBars_plates(cfg);
-  if (k === 'sled') return ivBars_sled2(T, plates);
-  if (k === 'belt') return ivBars_belt(T, plates);
-  return ivBars_lever(T, plates, k);
+  if (k === 'sled') return ivBars_sled2(T, plates, cfg);
+  if (k === 'belt') return ivBars_belt(T, plates, cfg);
+  return ivBars_lever(T, plates, k, cfg);
 }
 
-function ivBars_result(T, plates, sides) {
-  const g = ivBars_greedy(T / sides, plates);
+function ivBars_result(T, plates, sides, stack) {
+  const g = stack ? { stack, left: 0 } : ivBars_greedy(T / sides, plates);
   return { stack: g.stack, rem: Math.round(g.left * sides * 100) / 100 };
 }
 
 // Two loading horns on a carriage (hack squat, pendulum squat, leg press), front view.
-function ivBars_sled2(T, plates) {
-  const m = ivBars_result(T, plates, 2), C = ivBars_COL;
+function ivBars_sled2(T, plates, cfg) {
+  cfg = cfg || {};
+  const m = ivBars_result(T, plates, 2, cfg.stack), C = ivBars_COL;
   const CW = 88, CH = 54, STUB = 6;
   const L = ivBars_hornLen(m.stack, 66);
   const vbW = CW + 2 * (STUB + ivBars_COLLAR + L) + 4, vbH = 84;
@@ -1721,8 +2232,8 @@ function ivBars_sled2(T, plates) {
   }
   s += ivBars_rect(cx - CW / 2 - STUB - 2, cy - 4, STUB + 4, 8, C.bar, 2);
   s += ivBars_rect(cx + CW / 2 - 2, cy - 4, STUB + 4, 8, C.bar, 2);
-  s += ivBars_horn(cx - CW / 2 - STUB, cy, -1, m.stack, L);
-  s += ivBars_horn(cx + CW / 2 + STUB, cy, 1, m.stack, L);
+  s += ivBars_horn(cx - CW / 2 - STUB, cy, -1, m.stack, L, cfg.fresh);
+  s += ivBars_horn(cx + CW / 2 + STUB, cy, 1, m.stack, L, cfg.fresh);
   s += ivBars_rect(cx - CW / 2, cy - CH / 2, CW, CH, C.body, 6, ` stroke="${C.bodyLine}" stroke-width="1.5"`);
   // back pad slab with the shoulder pads joined to its top, overhanging the carriage edge
   const pad = ` stroke="${C.padLine}" stroke-width="1"`;
@@ -1732,7 +2243,7 @@ function ivBars_sled2(T, plates) {
   const list = ivBars_list(m.stack), listA = ivBars_list(m.stack, true);
   let label = listA ? `Plate-loaded sled, ${ivBars_fmt(T)} lb of plates: ${listA} lb per side, sled not counted` : 'Plate-loaded sled, no plates loaded, sled not counted';
   if (m.rem) label += `; ${ivBars_fmt(m.rem)} lb won't load`;
-  return `<div class="iv-bars">${ivBars_svg(vbW, vbH, label, s)}` + ivBars_line([
+  return `<div class="iv-bars">${ivBars_svg(vbW, vbH, label, s, 0, cfg.grow)}` + ivBars_line([
     `per&nbsp;side:&nbsp;<b>${list || 'nothing'}</b>`,
     m.rem ? `<span class="ivb-warn">${ivBars_nb(`${ivBars_fmt(m.rem)} lb won't load`)}</span>` : '',
     ivBars_nb('sled not counted')
@@ -1740,8 +2251,9 @@ function ivBars_sled2(T, plates) {
 }
 
 // Belt squat: belt, chain, one loading pin; every plate lies flat on the pin.
-function ivBars_belt(T, plates) {
-  const m = ivBars_result(T, plates, 1), C = ivBars_COL;
+function ivBars_belt(T, plates, cfg) {
+  cfg = cfg || {};
+  const m = ivBars_result(T, plates, 1, cfg.stack), C = ivBars_COL;
   const stackH = ivBars_stackLen(m.stack);
   // Fixed pin length (holds five 45s) so the drawing's size stays still while the load is
   // tapped up and down; past that the pin lengthens and the height cap narrows the drawing.
@@ -1764,15 +2276,16 @@ function ivBars_belt(T, plates) {
   s += ivBars_rect(cx - 3, pinTop + 1, 6, pinLen, C.sleeve, 2);
   s += ivBars_rect(cx - 13, flangeY, 26, 4, C.collar, 1.5);
   let y = flangeY - 1;
-  for (const p of m.stack) {
+  m.stack.forEach((p, i) => {
     const st = ivBars_style(p), d = st[1], t = st[2];
-    s += ivBars_plate(cx - d / 2, y - t, d, t, p, false);
+    const pl = ivBars_plate(cx - d / 2, y - t, d, t, p, false);
+    s += cfg.fresh && i === m.stack.length - 1 ? `<g class="ivb-new" style="--dy:-16px">${pl}</g>` : pl;
     y -= t + ivBars_GAP;
-  }
+  });
   const list = ivBars_list(m.stack), listA = ivBars_list(m.stack, true);
   let label = listA ? `Belt squat, ${ivBars_fmt(T)} lb of plates on the loading pin: ${listA} lb, machine not counted` : 'Belt squat, nothing on the loading pin, machine not counted';
   if (m.rem) label += `; ${ivBars_fmt(m.rem)} lb won't load`;
-  return `<div class="iv-bars">${ivBars_svg(vbW, vbH, label, s)}` + ivBars_line([
+  return `<div class="iv-bars">${ivBars_svg(vbW, vbH, label, s, 0, cfg.grow)}` + ivBars_line([
     `on&nbsp;the&nbsp;pin:&nbsp;<b>${list || 'nothing'}</b>`,
     m.rem ? `<span class="ivb-warn">${ivBars_nb(`${ivBars_fmt(m.rem)} lb won't load`)}</span>` : '',
     ivBars_nb('machine not counted')
@@ -1780,8 +2293,9 @@ function ivBars_belt(T, plates) {
 }
 
 // Landmine / T-bar row: barbell anchored in a floor pivot, plates on the free sleeve. Side view.
-function ivBars_lever(T, plates, kind) {
-  const m = ivBars_result(T, plates, 1), C = ivBars_COL;
+function ivBars_lever(T, plates, kind, cfg) {
+  cfg = cfg || {};
+  const m = ivBars_result(T, plates, 1, cfg.stack), C = ivBars_COL;
   const tbar = kind === 'tbar';
   const deg = tbar ? 11 : 13, a = deg * Math.PI / 180, sn = Math.sin(a), cs = Math.cos(a);
   const LB = 150, L = ivBars_hornLen(m.stack, 80), cw = ivBars_COLLAR;
@@ -1812,7 +2326,7 @@ function ivBars_lever(T, plates, kind) {
     g += ivBars_rect(hx - 15, 19, 30, 6, C.sleeve, 3);
     for (let k = -2; k <= 2; k++) g += `<line x1="${hx + k * 4}" x2="${hx + k * 4}" y1="20" y2="24" stroke="${C.knurl}" stroke-width="1"/>`;
   }
-  g += ivBars_horn(LB, 0, 1, m.stack, L);
+  g += ivBars_horn(LB, 0, 1, m.stack, L, cfg.fresh);
   s += `<g transform="translate(${PX} 0) rotate(${-deg})">${g}</g>`;
   s += `<circle cx="${PX}" cy="0" r="3.5" fill="${C.steelHi}"/>`;
 
@@ -1820,7 +2334,7 @@ function ivBars_lever(T, plates, kind) {
   const name = tbar ? 'T-bar row' : 'Landmine';
   let label = listA ? `${name}, ${ivBars_fmt(T)} lb of plates on the sleeve: ${listA} lb, bar not counted` : `${name}, nothing on the sleeve, bar not counted`;
   if (m.rem) label += `; ${ivBars_fmt(m.rem)} lb won't load`;
-  return `<div class="iv-bars">${ivBars_svg(maxX, vbH, label, s, minY)}` + ivBars_line([
+  return `<div class="iv-bars">${ivBars_svg(maxX, vbH, label, s, minY, cfg.grow)}` + ivBars_line([
     `on&nbsp;the&nbsp;sleeve:&nbsp;<b>${list || 'nothing'}</b>`,
     m.rem ? `<span class="ivb-warn">${ivBars_nb(`${ivBars_fmt(m.rem)} lb won't load`)}</span>` : '',
     ivBars_nb('bar not counted')
@@ -4395,32 +4909,36 @@ function adjLineHTML(set, cd, v){
   const t=cd && cd.rirShown!=null? cd.rirShown : null;
   return `<div class="lastset">${set.adj==='up' && set.adjN===2? '▲▲ Up two steps: two sets in a row ended on +, so the app is still looking for your weight.' : set.adj==='up'? `▲ Up a step: ${t!=null? 'the plan was '+t+' left and your last set had more' : 'your last set had more left than the plan'}.` : set.adj==='down'? '▼ Down a step: your last set was harder than the plan.' : `More reps this set: your last one had more left than the plan, and ${moreWhy(v, set.w)}.`}</div>`;
 }
+/* the card on screen (lift, set, warm-up): while it stays the same, a redraw keeps the page where it was scrolled to */
+let GYM_KEEP=null;
 function renderGym(){
   const g=$('gym');
-  if(!DRAFT){ if(GYM_OPEN) closeGym(); return; }
-  if(SUMMARY){ renderGymSummary(); return; }
+  if(!DRAFT){ GYM_KEEP=null; if(GYM_OPEN) closeGym(); return; }
+  if(SUMMARY){ GYM_KEEP=null; renderGymSummary(); return; }
   const {d, list, i, ex, sl, v, px, si, set, wi}=gymCur(), isWu= wi!=null;
+  const gb0=$('gym-body'), keepKey=i+'|'+si+'|'+(isWu? wi : ''), keepTop= (gb0 && GYM_KEEP===keepKey)? gb0.scrollTop : 0;
   const c=ctxForDraft(d), meta=SESSION_META[d.session], sg=slotSuggest(ex, v, d);
   const allDone=slotDone(sl), showCard=!allDone || d.cur.edit;
   const dispW = (set.w!==''&&set.w!=null)? set.w : (sg.w!=null? sg.w : '');
   const dispR = (set.r!==''&&set.r!=null)? set.r : isWu? set.t : defaultReps(sl, si, px, v);
   const loaded = v.mode==='bb'||v.mode==='trap'||v.mode==='plate';
+  const ld= (!READONLY && loaderSpec(v))? loaderHTML(v, dispW) : '';
   const phaseTxt = !c.b? 'week-1 targets' : c.ph.pre? 'pre-block' : (c.tpl.weeks?`W${c.w}/${c.tpl.weeks}`:`W${c.w}`)+' '+c.ph.name;
   const oneSide = v.mode==='plate' && sledKind(v.n)!=='sled';
   const isLast=si===sl.sets.length-1 && v.mode!=='time' && v.mode!=='bw';
   const lastLine=isLast && showCard? `<div class="lastset">Last set: keep going until ${sl.card&&sl.card.rirShown!=null? sl.card.rirShown : px.rir} are left, then tap RIR — it sets next time's weight.</div>` : '';
   const workCard = showCard? `<div class="setcard"><div class="sh"><b>Set ${si+1} of ${sl.sets.length}</b><span class="pill">${v.mode==='time'?'goal '+(sl.goal||px.rl)+' s':'target '+px.rl+'–'+px.rh+' @ '+rirText(px)}</span></div>
-      <div class="steps2${v.mode==='time'?' one':''}">${v.mode==='time'?'':stepperHTML('w', dispW, unitOf(v))}${stepperHTML('r', dispR, v.mode==='time'?'seconds':'reps')}</div>
+      <div class="steps2${v.mode==='time'?' one':''}">${v.mode==='time'?'':stepperHTML('w', dispW, unitOf(v))}${stepperHTML('r', dispR, v.mode==='time'?'seconds':'reps')}</div>${ld}
       ${adjLineHTML(set, sl.card, v)}${d.home? '' : stepChipsHTML(v)}${rigChipsHTML(v)}${lastLine}${v.mode==='time'? hangTimerHTML(sl) : rirChipsHTML(set.rir, isLast? (sl.card&&sl.card.rirShown!=null? sl.card.rirShown : px.rir) : null)}
-      ${v.mode==='time'? '' : equipViz(v, dispW)}
+      ${v.mode==='time' || ld? '' : equipViz(v, dispW)}
       <button class="donebtn" onclick="gymDone()">✓ ${set.done?'Update':'Set '+(si+1)+' done'}</button></div>`
     : `<div class="setcard"><div class="sh"><b>All ${sl.sets.length} sets done ✓</b></div><button class="donebtn${i<list.length-1?'':' alt'}" onclick="${i<list.length-1?`gymGo(${i+1})`:'gymFinish()'}">${i<list.length-1?'Next exercise →':'Finish session ✓'}</button></div>`;
   const wuRows = Array.isArray(sl.wu)? sl.wu.map((s,k)=>`<div class="sl wu${s.done?' done':''}${isWu&&k===wi?' cur':''}" onclick="gymPickWu(${k})"><span class="k">WARM ${k+1}</span><span>${s.done? esc(fmtSet(s, v.mode, v.n)) : (isWu&&k===wi?'← now': esc(fmtSet({w:s.w, r:s.t}, v.mode, v.n)))}</span>${s.done?'<span class="ck">✓</span>':''}</div>`).join('') : '';
   const wuCard = isWu? `<div class="setcard wucard"><div class="sh"><b>Warm-up ${wi+1} of ${sl.wu.length}</b><span class="pill">${esc(set.t)} reps · easy</span></div>
-      <div class="steps2">${stepperHTML('w', dispW, unitOf(v))}${stepperHTML('r', dispR, 'reps')}</div>
+      <div class="steps2">${stepperHTML('w', dispW, unitOf(v))}${stepperHTML('r', dispR, 'reps')}</div>${ld}
       <div class="lastset">Easy — stop with plenty left. Warm-ups get you to ${esc(fmtLoad(v, num(sl.sets[0]&&sl.sets[0].w)||num(sl.card&&sl.card.w)))}; they don't count toward your numbers.</div>
       ${rirChipsHTML(set.rir, 4)}
-      ${equipViz(v, dispW)}
+      ${ld? '' : equipViz(v, dispW)}
       <button class="donebtn" onclick="gymDone()">✓ ${set.done?'Update':'Warm-up '+(wi+1)+' done'}</button>
       <div style="text-align:center;margin-top:8px"><button class="btn sm ghost" onclick="gymSkipWarmups()">Skip warm-ups →</button></div></div>` : '';
   const card = isWu? wuCard : workCard;
@@ -4432,7 +4950,7 @@ function renderGym(){
     <div class="gym-body" id="gym-body">
       <div class="gym-name">${ex.core?'★ ':''}${esc(v.n)}</div>
       ${(d.home? homeVars(ex) : ex.vars).length>1?`<div class="varsel">${(d.home? homeVars(ex) : ex.vars).map((x,vi)=>`<button class="varchip${x.n===v.n?' on':''}" onclick="gymVariant(${vi})">${esc(x.n)}</button>`).join('')}</div>`:''}
-      ${musLineHTML(v)}${pickLineHTML(ex, sl, true, d.home)}
+      ${formFigHTML(v, px, formIsOpen(sl, v)) || musLineHTML(v)}${pickLineHTML(ex, sl, true, d.home)}
       <div class="gym-px">${px.sets} × ${px.rl}–${px.rh}${v.mode==='time'?' s · stop before your grip gives':' @ '+rirText(px)} · rest ${fmtClock(restFor(ex))}</div>
       ${suggestLine(v, sg)}${lastTimeHTML(v.n, v.mode)}
       ${whyHTML(ex, v, sg, px)}
@@ -4442,7 +4960,8 @@ function renderGym(){
     </div>
     <div id="gym-rest"></div>
     <div class="gym-nav"><button class="btn" ${i===0?'disabled':''} onclick="gymGo(${i-1})">← Prev</button>${i<list.length-1?`<button class="btn" onclick="gymGo(${i+1})">Next →</button>`:'<button class="btn primary" onclick="gymFinish()">Finish ✓</button>'}</div>`;
-  tick();
+  tick(); formStart();
+  GYM_KEEP=keepKey; if(keepTop){ const gb=$('gym-body'); if(gb) gb.scrollTop=keepTop; }
 }
 function gymGo(k){
   const list=gymExList(); if(k<0||k>=list.length) return;
@@ -4792,6 +5311,19 @@ function runSelftest(){
           n('Upper A','Barbell Bench',ph('Peak')), n('Lower A','Trap Bar Deadlift',ph('Peak')), n('Upper B','Incline DB Press',ph('Groove')), n('Upper B','Incline DB Press',ph('Peak')), n('Lower B','Leg Press',ph('Test')), n('Lower B','Leg Press',dl), n('Upper B','Incline DB Press',dl),
           Math.max(...Object.keys(PROGRAM).flatMap(d=>PROGRAM[d].filter(e=>e.role==='main' && !e.scheme).map(e=>prescribe(e,{ph:B}).sets)))],
         [4,4,5,4,3,4,3,4, 5,3,3,3,3,2,2, 4]); });
+    T('a tapped plate goes on as a pair on a bar and as one plate on a single pin, and the outside one comes off first', ()=>{ DB=seeded(); const bb={n:'Barbell Bench',mode:'bb'}, tr={n:'Trap Bar Deadlift',mode:'trap'}, hs={n:'Hack Squat',mode:'plate'}, bs={n:'Belt Squat',mode:'plate'}, lm={n:'Landmine Press',mode:'plate'};
+      const a=loaderAdd(bb,170,10,null), b=loaderAdd(bb,a.w,5,a.side), c=loaderPop(bb,b.w,b.side), d=loaderPop(bb,c.w,c.side);
+      return eq([a.w, a.side.join('+'), b.w, b.side.join('+'), c.w, c.side.join('+'), d.w, d.side.join('+'), loaderAdd(bb,'',45,null).w, loaderAdd(bb,20,45,null).w, loaderPop(bb,45,null), loaderPop(bb,'',null),
+          loaderAdd(tr,loadBase('trap'),45,null).w-loadBase('trap'), loaderAdd(hs,110,10,null).w, loaderAdd(bs,90,25,null).w, loaderAdd(lm,0,45,null).w, loaderPop(hs,110,null).w, loaderPop(bs,90,null).w],
+        [190,'45+10+5+2.5+10',200,'45+10+5+2.5+10+5',190,'45+10+5+2.5+10',170,'45+10+5+2.5',135,135,null,null, 90,130,115,45,90,45]); });
+    T('the bar keeps the order the plates went on, and a weight reached any other way shows the standard loading', ()=>{ DB=seeded(); const bb={n:'Barbell Bench',mode:'bb'};
+      return eq([loaderNow(bb,185,[45,10,10,5]).side.join('+'), loaderNow(bb,185,[45,10,10]).side.join('+'), loaderNow(bb,185,null).side.join('+'), loaderNow(bb,30,null).under, loaderNow(bb,172,null).rem,
+          /45&nbsp;\+ 10&nbsp;\+ 10&nbsp;\+ 5/.test(vizBarbell(185,{bar:45,stack:[45,10,10,5]})), (vizBarbell(185,{bar:45,stack:[45,10,10,5],fresh:true}).match(/ivb-new/g)||[]).length, (vizBarbell(185,{bar:45}).match(/ivb-new/g)||[]).length, vizBarbell('',{bar:45}), /under the empty bar/.test(vizBarbell(20,{bar:45}))],
+        ['45+10+10+5','45+25','45+25',true,2, true,2,0,'',true]); });
+    T('every bar and plate-loaded lift gets a rack of the plates on hand, and no other lift does', ()=>{ DB=seeded(); DB.settings.plates=[45,25,10,5]; const bad=[]; let n=0;
+      for(const k in PROGRAM) for(const ex of PROGRAM[k]) for(const v of ex.vars){ const sp=loaderSpec(v), on=['bb','trap','plate'].includes(v.mode); if(!!sp!==on) bad.push(v.n);
+        if(sp) for(const w of ['',0,20,135,172.5,405]){ n++; const h=loaderHTML(v,w); if(typeof h!=='string' || /NaN|undefined|Infinity/.test(h) || (h.match(/class="ld-pl"/g)||[]).length!==4 || !/role="button"/.test(h) || !/<svg/.test(h)) bad.push(v.n+'@'+w); } }
+      return eq([bad.join(','), n>0, loaderSpec({n:'Hack Squat',mode:'plate'}).sides, loaderSpec({n:'Belt Squat',mode:'plate'}).sides, loaderSpec({n:'T-Bar Row',mode:'plate'}).sides, loaderSpec({n:'Lat Pulldown',mode:'mach'})],['',true,2,1,1,null]); });
     T('the per-dumbbell reminder in a coaching note shows only on dumbbell and kettlebell versions', ()=>{ const inc=PROGRAM['Upper B'].find(e=>e.slot==='Incline DB Press'), g=n=>noteFor(inc, inc.vars.find(v=>v.n===n));
       return eq([g('Incline DB Press'), g('Cable Fly'), g('Incline Barbell'), noteFor(inc), Object.keys(PROGRAM).every(d=>PROGRAM[d].every(ex=>ex.vars.every(v=>!/^[,. ]|  |\.\.|, ?\./.test(noteFor(ex,v)))))],
         ['Upper chest, weight per dumbbell. 2 s down, 1 s pause in the deep stretch.','Upper chest. 2 s down, 1 s pause in the deep stretch.','Upper chest. 2 s down, 1 s pause in the deep stretch.','Upper chest, weight per dumbbell. 2 s down, 1 s pause in the deep stretch.',true]); });
@@ -5002,6 +5534,25 @@ function runSelftest(){
       const pl=planFor(lb, {day:'2026-12-06',ex:{},readiness:null,express:false,loadAdj:1,session:'Lower B'}, v), h=whyHTML(lb, v, pl.card, pl.px);
       return eq([unitOf(v), unitOf({n:'Landmine Press',mode:'plate'}), /Read Nov 29/.test(h), /Level \d+/.test(h), /Rule:/.test(h), /Limit:/.test(h)],['lb total · both sides','lb total · one side',true,true,true,true]); });
 
+    T('form figure: every lift version, gym and home, has a movement, three one-line cues and a drawing with its direct muscles lit', ()=>{ const names=new Set(Object.keys(HOME_V)), bad=[];
+      for(const k in PROGRAM) for(const ex of PROGRAM[k]) for(const v of ex.vars) names.add(v.n);
+      for(const n of names){ const f=formOf(n); if(!f || f.cues.length!==3 || f.cues.some(c=>!c || c.length>30)){ bad.push(n); continue; }
+        const pics=[-1, 0, f.P.dur*.3, f.P.dur*.6, f.P.dur*.9].map(t=>formSVG(n, t));
+        if(pics.some(p=>!p || /NaN|undefined|Infinity/.test(p)) || !musOf(n).p.length || !pics[0].includes(FG_C.hot)) bad.push(n); }
+      return (bad.length===0 && names.size>50) || ('missing or broken: '+bad.join(', ')); });
+    T('form figure: no pose asks a hand or foot to reach further than the limb is long, nothing leaves the picture, and every movement lights all three cues', ()=>{ const bad=[], L=FG_L, arm=L.ua+L.fa, far=(a,b,l)=> !!(a && b) && Math.hypot(a[0]-b[0], a[1]-b[1])>l+.3;
+      for(const id in FORM_PAT){ const P=formPat(id), rows=new Set(P.segs.map(x=>x.row)); if(![1,2,3].every(r=>rows.has(r))) bad.push(id+' skips a cue');
+        P.poses.forEach((p,i)=>{
+          if(P.v==='s'){ const J=fgSide(p,P), leg=L.th+L.sh; if(far(p.hand,J.sho,arm) || far(p.hand2,J.sho,arm) || far(p.foot,J.hip,leg) || far(p.foot2,J.hip,leg)) bad.push(id+' pose '+i+' overreaches'); }
+          else { const J=fgFront(p,P), leg=L.th*(p.tk==null? 1 : p.tk)+L.sh*(p.sk==null? 1 : p.sk), mir=q=> q && [2*J.cx-q[0], q[1]];
+            if(far(p.foot,J.R.hip,leg) || far(p.footL||mir(p.foot),J.G.hip,leg) || far(p.hand,J.A.sho,arm) || far(p.handL||mir(p.hand),J.B.sho,arm)) bad.push(id+' pose '+i+' overreaches'); } });
+        for(let k=0;k<12;k++){ const st=fgAt(P, P.dur*k/12), h=fgDraw(P, st.pose, {}, 1), xs=[...h.matchAll(/(?:x1|x2|cx)="(-?[\d.]+)"/g)].map(m=>+m[1]), ys=[...h.matchAll(/(?:y1|y2|cy)="(-?[\d.]+)"/g)].map(m=>+m[1]);
+          if(/NaN|undefined/.test(h) || xs.some(x=>x<0 || x>120) || ys.some(y=>y<0 || y>100)){ bad.push(id+' leaves the picture'); break; } } }
+      return bad.length===0 || bad.join(' · '); });
+    T('form figure: a heavy lift leads with the move cue and a lighter one with the squeeze cue; the figure shows in full until a set is logged, then folds to one line with the lead cue', ()=>{ const bench={n:'Barbell Bench',mode:'bb'}, h=formFigHTML(bench, {rl:3,rh:5}, true), l=formFigHTML({n:'Cable Fly',mode:'cable'}, {rl:10,rh:15}), m=formFigHTML(bench, {rl:3,rh:5}, false), keep=FORM_OPEN;
+      FORM_OPEN=null; const fresh=formIsOpen({sets:[{done:false}], wu:[{done:false}]}, bench), one={sets:[{done:false}], wu:[{done:true}]}, shut=formIsOpen(one, bench); FORM_OPEN={n:'Barbell Bench', at:1}; const byHand=formIsOpen(one, bench), lapsed=formIsOpen({sets:[{done:true}], wu:[{done:true}]}, bench), other=formIsOpen(one, {n:'Cable Fly'}); FORM_OPEN=keep;
+      return eq([formFocus({mode:'bb'},{rh:5}), formFocus({mode:'bb'},{rh:6}), formFocus({mode:'db'},{rh:8}), formFocus({mode:'time'},{rh:5}), /id="fq2" class="foc"/.test(h), /id="fq3" class="foc"/.test(l), (h.match(/<li /g)||[]).length, /id="formsvg"/.test(h), /<b>chest<\/b>/.test(h),
+        /data-mini="1"/.test(m), m.includes(FORM['Barbell Bench'][2]), /id="formsvg"|<li /.test(m), fresh, shut, byHand, lapsed, other, formFigHTML({n:'No Such Lift',mode:'bb'}, {rh:5}, true)],[2,2,3,3,true,true,3,true,true, true,true,false, true,false,true,false,false, '']); });
     T('muscle registry: every lift in the program names its muscles, and every muscle has a lift that works it directly', ()=>{ const keys=new Set(MUSCLES.map(m=>m[0])), bad=[], seen=new Set();
       for(const k in PROGRAM) for(const ex of PROGRAM[k]) for(const v of ex.vars){ const m=MUS[v.n]; if(!m || !m.p.length || m.p.concat(m.s).some(x=>!keys.has(x))) bad.push(v.n); else m.p.forEach(x=>seen.add(x)); }
       const none=[...keys].filter(x=>!seen.has(x)); return (bad.length===0 && none.length===0 && keys.size===22) || ('unmapped: '+bad.join(', ')+' · no direct lift: '+none.join(', ')); });
@@ -5024,8 +5575,8 @@ function runSelftest(){
   return {pass, total:results.length, ok, results};
 }
 
-const WHY_CARDS = [{"t": "Strength and size: two jobs, two kinds of day", "b": "Strength is specific. It grows most from heavy sets of about 2–6 reps (roughly 80% of your max or more), practised often. Muscle is far less picky: across hundreds of trials, nearly every sensible way of lifting built muscle about equally well. So the heavy days chase strength, the muscle days pile up growth with joint-friendly loads, and the heavy days count toward growth too.", "r": ["currier2023", "lopez2021", "cumming2025"]}, {"t": "The best reps for muscle growth", "b": "Muscle grows about equally across a wide span of rep counts, from heavy fives to sets of 20–30, as long as each set ends close to failure. Growth climbs a little as sets get closer to failure. The practical sweet spot is 6–12 reps stopping 1–3 short. That's heavy enough to be efficient, light enough to be kind to joints, and in the range where your reps-in-reserve calls are accurate.", "r": ["lopez2021", "cumming2025", "robinson2024"]}, {"t": "High-rep sets have to be hard", "b": "The evidence that light, high-rep sets build as much muscle as heavy ones comes from sets taken all the way to failure. Very light weights, around 20% of max, grew only about half as much even then. Above 12 reps, people's sense of how many reps are left gets much worse, usually on the cautious side. So sets meant to be 15–20+ reps, like calves, lateral raises and rear delts, aim for 1 rep left, and the app never prescribes more than 30 reps.", "r": ["lopez2021", "lasevicius2018", "halperin2022"]}, {"t": "A day at home still counts", "b": "Muscle grows about equally across a wide span of rep counts as long as each set ends close to failure, so a light pair of dumbbells still does the job when the set runs long and ends 1–2 short. That is why a home session opens the reps to 8–20 and tightens the effort. Two limits. Very light weights, around 20% of max, grew only about half as much even to failure, so at the top of the range the app tells you to slow the lowering or work one side at a time. And strength is specific to heavy sets, so the heavy lifts wait for the gym. A home session counts toward the week's sets per muscle and keeps the days turning over, but it never changes a gym weight.", "r": ["lopez2021", "lasevicius2018", "currier2023"]}, {"t": "How close to failure", "b": "Growth improves a little as sets end closer to failure: about half a percentage point more muscle for each rep closer, over a couple of months. In trained lifters, stopping 1–2 reps short matched going all the way, with less fatigue. Strength barely cares; the weight on the bar drives it, not the grind. So muscle-day sets end 1–3 reps short, and heavy days never grind.", "r": ["robinson2024", "refalo2023", "refalo2024"]}, {"t": "Failure is a tool, not a rule", "b": "In one trial, bench and squat sets taken to failure needed 48–72 hours for full recovery, against about 6 hours for the same work stopped about 5 reps short. In another, trained men who trained to failure gained slightly less bench strength. The small upside of failure shows up mostly when you do very few sets. So failure is allowed only on the final set of machine and isolation work, from the Build phase on, and never on heavy barbell or hinge lifts.", "r": ["moranNavarro2017", "robinson2025", "hermann2025"]}, {"t": "How your weights are predicted", "b": "Each lift has a level: an estimated max from your working sets in that slot, weight × (1 + (reps + reps-in-reserve) ÷ 30), averaged over your last two sessions. Warm-ups don't count. The card shows the heaviest weight you can actually load that should give today's target reps with today's reps-in-reserve, and the math behind it. On the last set you keep going until you have the planned reps left, so the next prediction learns from a real rep count. The level is a training number for that exercise, not a tested max: how reps fall as weight rises differs between lifts and between people.", "r": ["reynolds2006", "nuzzo2024", "hickmott2022"]}, {"t": "Why the prediction is cautious", "b": "Lifters misjudge reps-in-reserve by about one rep on average, usually thinking they have fewer left than they do, though the calls get better with practice. So the app reads your strongest working set that ended within three reps of failure (calls that close are the most accurate, and later sets carry fatigue), averages two sessions, and adds about one loadable step per session at most — a little more only when a weight was clearly too light. If you do exactly what the card says and skip the reps-in-reserve tap, it assumes you were on target: the weight never drifts down, and it won't step up until the tap (or, on high-rep work, two sessions in a row at the top). Adjusting load by effort like this works at least as well as fixed percentages.", "r": ["halperin2022", "martikainen2025", "hickmott2022"]}, {"t": "Why the weight moves between sets", "b": "Every card names an effort: how many reps to leave in the tank. After each set the app works out what the next set would be at the same weight, allowing about one rep of tiredness (two on short-rest lifts). If that still beats the card by a rep or more, the next set goes up one loadable step. If it would fall under the rep range, or the set ended clearly harder than planned, the next set comes down a step; on the heavy lifts one rep harder is enough, because the next set will be harder still. One rep easier changes nothing: it is inside the margin of the estimate. The + button means more than three left, with no upper limit: it could be five or fifteen. The app does not guess a number from it. A + set always moves the next one, and a second + in a row moves it two steps (never more than about a tenth of the load), until a set comes back with a number. Calls that far from failure are the least exact, and they usually run on the cautious side. When the next weight up is too big a jump, the weight stays and the rep target goes up instead. Adjusting load by effort like this works at least as well as fixed percentages, and growth improves a little as sets end closer to failure, so a set that ends with four or more left is doing less than the plan intends.", "r": ["halperin2022", "hickmott2022", "robinson2024"]}, {"t": "Adding reps is progress too", "b": "In trained lifters, adding reps at the same weight built as much muscle as adding weight, and nearly as much strength. So on muscle days the weight holds while the card's aim climbs one rep at a time. Once every set reaches the top of the range at the planned effort, the weight steps up and the reps reset. When the next dumbbell is too big a jump, you earn it with a few extra reps first. If even that can't bridge it, the app says so and suggests a machine or cable with finer steps.", "r": ["plotkin2022", "acsm2009"]}, {"t": "Volume is the main dial for size", "b": "More hard sets per muscle per week means more growth, with diminishing returns. About 10–20 sets per muscle per week is the productive zone; well past 20 added little in trained lifters and cost a lot of fatigue. Strength needs far less: a few heavy sets of a lift per session do most of the work. Volume climbs one set at a time in the Build phases instead of starting high.", "r": ["pelland2026", "bazValle2022", "aube2022"]}, {"t": "Why the set counts differ", "b": "A lift's set count comes from two things: its job in the day and the phase of the block. The heavy lift goes first and gets the most work. Across 11 studies, strength grew most in the lifts done first in a session. For muscle growth the order made no difference, which is why the later lifts can be shorter: growth follows hard sets per muscle per week, and the later lifts work muscles the earlier ones already hit. Build adds one set to the supporting lifts. A main lift stays at four, and the set it gives up goes to the incline press spot, because chest gets the fewest sets of the big muscles in this plan. Single-leg lifts show two sets because each set is done on both legs. Every card has a line that says where its own number comes from.", "r": ["nunes2021", "pelland2026", "bazValle2022"]}, {"t": "Warm-up sets: how many, and why", "b": "Warm-up sets take you from cold to the working weight. The research on them is thin, and it gives two fixed points. Before a one-rep max test, a fuller warm-up lifted more weight. Before sets at about an 8-rep weight taken to failure, a warm-up made no difference to the reps done. So the count steps down one at a time as the sets get lighter. On a main lift with a bar or plates: sets of 5 reps or fewer get five warm-up sets, the last at about 85% of the working weight. Sets that top out at 6 get four (80%), sets up to 8 get three (75%), and anything lighter gets two (65%). The count is not picked: it is how many steps it takes to reach that last weight from an empty bar. A later lift on a bar or sled gets one step fewer because you are already warm, and machines, cables and dumbbells after the first lift get none. Only the two ends of the scale are measured. The steps between them are a straight line drawn from one to the other.", "r": ["abad2011", "ribeiro2014"]}, {"t": "Twice a week is enough", "b": "With the same weekly sets, training a muscle once, twice or three times a week grows it about the same. Training each muscle twice, as this split does, keeps any one session from getting too long. Past about 10 hard sets for one muscle in one session, extra sets stop adding measurable growth. A missed session's sets are better made up on the next similar day than with an extra day.", "r": ["schoenfeld2019freq", "pelland2026", "remmert2025"]}, {"t": "Split or full body: your call", "b": "Fourteen trials with 392 lifters compared split routines with full-body routines and found similar strength and similar muscle growth. So the week layout is about what you will show up for. Upper / Lower, Full body and Hybrid here deal the same lifts across four days, so weekly sets per muscle are identical and every lift keeps its weight history when you switch.", "r": ["ramosCampo2024", "schoenfeld2019freq"]}, {"t": "Rest long enough to lift well", "b": "Resting more than about a minute between sets grows slightly more muscle, mostly because you keep your reps up. Beyond about 90 seconds, more rest adds little for size. For heavy strength work, trained lifters do better with two minutes or more. Heavy lifts get 3 minutes early in the block and up to 5 near the peak; accessories get 90 seconds.", "r": ["singer2024", "grgic2018rest"]}, {"t": "Load the stretch", "b": "In two trials that measured muscle size with scans, loading a muscle in its stretched position grew it more than the shortened-position version of the same move. A seated leg curl beat a lying curl for the hamstrings, and overhead triceps extensions beat neutral-arm extensions, even with about a third less weight. So the seated curl and the overhead extension are the defaults, each with its own weight history, and the old versions stay as alternatives if a position doesn't agree with you.", "r": ["maeo2021", "maeo2023"]}, {"t": "Full range stays the default", "b": "Half-reps in the stretched part of the range built about as much muscle as full reps in trained lifters. Training at longer muscle lengths gives at most a small edge. Strength stays specific to the range you train, and the end-of-block test is full range. So every lift is full range, with a one-second pause in the stretch on muscle-day work. Partials aren't prescribed.", "r": ["wolf2025", "varovic2025"]}, {"t": "Phases and effort ramps", "b": "Reps-in-reserve steps down across the block on the heavy lifts, from 3 to 2 to 1. Ramping like this gave the same strength and size as training near failure every week, with less effort, and reps-in-reserve calls got more accurate along the way. Alternating heavy days with lighter muscle days beat a straight-line plan for strength in trained lifters.", "r": ["martikainen2025", "moesgaard2022"]}, {"t": "Deloads: fewer sets, same weight", "b": "Deloads cut sets, not weight. In the only trial, a full week off added no muscle and cost a little strength. Strength and physique athletes report a lighter week about every 3–8 weeks, 5.6 on average. A coach consensus panel agreed deloads can be planned, triggered by fatigue, or both, and that the weight can stay the same when volume drops. Here they're planned for holiday weeks, and the app offers an earlier one if your lifts slide two sessions running.", "r": ["coleman2024", "rogerson2024", "bell2023"]}, {"t": "Spine-friendly by design", "b": "Compared with a straight bar, the trap bar cut lower-back load by about 8–15% at light-to-moderate weights. At 70–80% of max the difference was no longer significant, and heavier loads weren't tested, so heavy trap-bar sets still need a hard brace and at least two reps in reserve. Belt and hack squats load the legs without a bar on the spine, and chest-supported rows take the lower back out of rowing. Planned variation between days works as well as fixed exercises, and each variant keeps its own weight history.", "r": ["swinton2011", "ramirez2022", "kassiano2024"]}, {"t": "The pull-up ladder", "b": "For heavier lifters, the real load on a pull-up is bodyweight minus assistance, so that's what the app tracks, using your latest weigh-in. The same prediction rules apply as for the barbell. No study has tested pull-up progressions specifically, so this applies the general load evidence, and the app learns your own reps-versus-load curve from your logs.", "r": ["currier2023", "nuzzo2024"]}, {"t": "Mobility: what stretching does, and what it doesn't", "b": "Stretching doesn't stop next-day soreness: before or after lifting, it cut soreness by about one point on a 100-point scale. Massage helps sore muscles feel better, and foam rolling helps a little, so sore areas get a roller or your hands plus easy movement instead of a stretch. A lift you're new to, or back to after a few weeks, leaves you sorer than a familiar one, so it counts extra. Stretching does loosen tight spots over weeks. Mild 30-second holds are enough; about 5 minutes a week per area does the job and gains level off near 10, so the app tracks your minutes per side and stops adding holds at 10. Daily stretching won't cost you strength. Right before lifting, a movement warm-up and ramp-up sets work best; holds under a minute are fine, longer ones cost a little strength. For a stiff neck and traps, strength work for the neck, shoulders and upper back has the best evidence, so the daily routine includes 2 minutes of it, except on days you've already done an Upper session. The desk reset, the time cutoffs and the exact seconds per move are design choices.", "r": ["herbert2011", "guo2017", "wiewelhove2019", "mchugh2003", "thomas2018", "ingram2025", "arntz2023", "fradkin2010", "kay2012", "gross2015"]}, {"t": "Rotating lifts on purpose", "b": "A review of eight studies, all in young men, found that some planned variation helps a muscle grow across its regions and builds strength, while frequent or random swapping may hold gains back. In one trial, picking exercises at random every session gave about the same size and strength as fixed exercises, and motivation improved. In another, the groups that varied exercises grew every head of the quadriceps; the fixed-exercise groups missed one or two, though total growth was similar. So accessory and muscle-day lifts stay put for a few sessions, long enough for the weight to climb, then rotate to the version done longest ago. The heavy lifts and the ladder stay for the whole block: strength is specific to the lift you practise, and they are the ones tested in the last week. They can change between blocks. How many sessions a lift stays is a setting, not a finding.", "r": ["kassiano2022", "bazValle2019", "fonseca2014"]}, {"t": "Counting sets muscle by muscle", "b": "Across 67 studies and 2,058 lifters, growth was predicted best when a set counted in full for the muscle it trains directly and as half a set for a muscle that only helps. So every lift here names its direct muscles and its helpers, and Progress adds them up per muscle per week on that rule. When a lift rotates, the app picks the version whose direct muscles have had the least work this month, and says which muscle it is aiming at. Which muscles a lift counts for is a judgement from anatomy, not a measured result for each lift.", "r": ["pelland2026", "kassiano2022"]}, {"t": "Lifting through full range is mobility work", "b": "Across 55 studies, lifting with external load increased range of motion, no differently from stretching. Bodyweight-only training did not. A second analysis of 11 trials also found no difference between strength training and stretching, though those trials varied a lot. So deep, controlled reps with a pause in the stretch are the main mobility work here, and the guided routine covers what the lifting misses.", "r": ["alizadeh2023", "afonso2021"]}, {"t": "Cardio and lifting in the same week", "b": "Across 43 studies, adding aerobic training to lifting did not reduce muscle growth or maximal strength. Explosive strength took a small hit, mostly when both were done in the same session. When they share a session, order matters: lifting first gave about 4 kg more lower-body strength than cardio first, with no cost to aerobic fitness. So Zone 2 goes after the weights or on its own day, never before, and the finish screen offers it. In a cohort of 122,000 patients, higher fitness tracked with lower mortality with no upper limit found. That is observational, but it is why the cardio stays in during a bulk.", "r": ["schumann2022", "murlasits2018", "mandsager2018"]}, {"t": "Weigh in, gain slowly", "b": "A weigh-in when you start a session is enough to see the trend. In a small trial of trained lifters, a 15% surplus added more skinfold thickness than eating at maintenance, with no clear extra muscle; it did add more bench strength. Faster weight gain mostly tracked fat. A review of the question says the best surplus has never been pinned down and advises starting small, about 360–480 kcal a day, then adjusting. The bulk pace shown, a quarter to half a percent of bodyweight a week, is a published recommendation for novice and intermediate lifters; the lean-out and hold bands are design choices. Bodyweight also sets the real load on assisted pull-ups, so a stale number skews that card.", "r": ["helms2023", "slater2019", "iraki2019"]}, {"t": "Sleep is part of the program", "b": "In a review of 17 studies of moderate to weak quality, several short nights in a row reduced force in multi-joint lifts but not single-joint ones; one bad night did little. In a small lab study, one night with no sleep cut muscle protein synthesis after a meal by 18%. The sleep tap at the start of a session only records it. It doesn't change today's targets, so the pattern can be read against your lifts.", "r": ["knowles2018", "lamon2021"]}, {"t": "Break up the sitting", "b": "In 11 adults, five minutes of light walking every half hour was the only dose tested that lowered blood sugar across the day. Every dose, down to one minute an hour, lowered blood pressure. An earlier trial in overweight adults found two-minute walks every 20 minutes cut the blood sugar and insulin response to a meal. In pooled data on a million people, 60–75 minutes a day of moderate activity appeared to cancel the higher mortality tied to long sitting; that is observational and mostly self-reported. The desk reset follows from it: short, and often.", "r": ["duran2023", "dunstan2012", "ekelund2016"]}, {"t": "Carbs and fibre from real food", "b": "Across 185 cohort studies and 58 trials, people eating the most fibre had 15–30% lower all-cause and cardiovascular mortality than those eating the least. The largest drop was at 25–29 g a day, with hints of more above that. Fruit, vegetables, beans and whole grains twice a day gets most people there, and brings the carbohydrate that fuels lifting.", "r": ["reynolds2019"]}, {"t": "Protein & creatine", "b": "1.6–2.2 g/kg/day of protein is the well-replicated range for maximizing muscle gain, spread across meals. Creatine monohydrate (5 g/day) is the most researched supplement there is — strength, size, cheap and safe.", "r": [], "outside": true}, {"t": "Zone 2 + the sauna", "b": "Cardiorespiratory fitness is among the strongest predictors of long-term health, and frequent sauna use is linked to lower cardiovascular risk in large cohorts. A small, steady dose of both keeps that work going while the lifting does the building.", "r": [], "outside": true}];
-const WHY_REFS = [{"k": "currier2023", "f": "Currier BS, Mcleod JC, Banfield L, Beyene J, Welton NJ, D'Souza AC, et al. Resistance training prescription for muscle strength and hypertrophy in healthy adults: a systematic review and Bayesian network meta-analysis. Br J Sports Med. 2023;57(18):1211-1220. doi:10.1136/bjsports-2023-106807", "u": "https://doi.org/10.1136/bjsports-2023-106807"}, {"k": "lopez2021", "f": "Lopez P, Radaelli R, Taaffe DR, Newton RU, Galvão DA, Trajano GS, et al. Resistance Training Load Effects on Muscle Hypertrophy and Strength Gain: Systematic Review and Network Meta-analysis. Med Sci Sports Exerc. 2021;53(6):1206-1216. doi:10.1249/MSS.0000000000002585", "u": "https://doi.org/10.1249/MSS.0000000000002585"}, {"k": "robinson2024", "f": "Robinson ZP, Pelland JC, Remmert JF, Refalo MC, Jukic I, Steele J, Zourdos MC. Exploring the Dose-Response Relationship Between Estimated Resistance Training Proximity to Failure, Strength Gain, and Muscle Hypertrophy: A Series of Meta-Regressions. Sports Med. 2024;54(9):2209-2231. doi:10.1007/s40279-024-02069-2", "u": "https://doi.org/10.1007/s40279-024-02069-2"}, {"k": "refalo2023", "f": "Refalo MC, Helms ER, Trexler ET, Hamilton DL, Fyfe JJ. Influence of Resistance Training Proximity-to-Failure on Skeletal Muscle Hypertrophy: A Systematic Review with Meta-analysis. Sports Med. 2023;53(3):649-665. doi:10.1007/s40279-022-01784-y", "u": "https://doi.org/10.1007/s40279-022-01784-y"}, {"k": "refalo2024", "f": "Refalo MC, Helms ER, Robinson ZP, Hamilton DL, Fyfe JJ. Similar muscle hypertrophy following eight weeks of resistance training to momentary muscular failure or with repetitions-in-reserve in resistance-trained individuals. J Sports Sci. 2024;42(1):85-101. doi:10.1080/02640414.2024.2321021", "u": "https://doi.org/10.1080/02640414.2024.2321021"}, {"k": "cumming2025", "f": "Cumming KT, Elvatun IC, Kalenius R, Divljak G, Raastad T, Psilander N, Horwath O. Divergent strength gains but similar hypertrophy after low-load and high-load resistance exercise training in trained individuals: many roads lead to Rome. J Appl Physiol. 2025;139(3):685-697. doi:10.1152/japplphysiol.00353.2025", "u": "https://doi.org/10.1152/japplphysiol.00353.2025"}, {"k": "lasevicius2018", "f": "Lasevicius T, Ugrinowitsch C, Schoenfeld BJ, Roschel H, Tavares LD, De Souza EO, et al. Effects of different intensities of resistance training with equated volume load on muscle strength and hypertrophy. Eur J Sport Sci. 2018;18(6):772-780. doi:10.1080/17461391.2018.1450898", "u": "https://doi.org/10.1080/17461391.2018.1450898"}, {"k": "halperin2022", "f": "Halperin I, Malleron T, Har-Nir I, Androulakis-Korakakis P, Wolf M, Fisher J, Steele J. Accuracy in Predicting Repetitions to Task Failure in Resistance Exercise: A Scoping Review and Exploratory Meta-analysis. Sports Med. 2022;52(2):377-390. doi:10.1007/s40279-021-01559-x", "u": "https://doi.org/10.1007/s40279-021-01559-x"}, {"k": "plotkin2022", "f": "Plotkin D, Coleman M, Van Every D, Maldonado J, Oberlin D, Israetel M, et al. Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations. PeerJ. 2022;10:e14142. doi:10.7717/peerj.14142", "u": "https://doi.org/10.7717/peerj.14142"}, {"k": "hermann2025", "f": "Hermann T, Mohan AE, Enes A, Sapuppo M, Piñero A, Zamanzadeh A, et al. Without Fail: Muscular Adaptations in Single-Set Resistance Training Performed to Failure or with Repetitions-in-Reserve. Med Sci Sports Exerc. 2025;57(9):2021-2031. doi:10.1249/MSS.0000000000003728", "u": "https://doi.org/10.1249/MSS.0000000000003728"}, {"k": "robinson2025", "f": "Robinson Z, Macarilla C, Juber M, Cerminaro R, Benitez B, Pelland J, et al. The Effect of Resistance Training Proximity to Failure on Muscular Adaptations and Longitudinal Fatigue in Trained Men. Int J Strength Cond. 2025;5(1). doi:10.47206/ijsc.v5i1.393", "u": "https://doi.org/10.47206/ijsc.v5i1.393"}, {"k": "martikainen2025", "f": "Martikainen O, Niiranen H, Rytkönen T, Schoenfeld BJ, Ahtiainen JP, Hulmi JJ. Influence of Varying Proximity-to-Failure on Muscular Adaptations and Repetitions-in-Reserve Estimation Accuracy in Resistance-Trained Individuals. J Sci Sport Exerc. 2025 (early online). doi:10.1007/s42978-025-00338-8", "u": "https://doi.org/10.1007/s42978-025-00338-8"}, {"k": "moranNavarro2017", "f": "Morán-Navarro R, Pérez CE, Mora-Rodríguez R, de la Cruz-Sánchez E, González-Badillo JJ, Sánchez-Medina L, Pallarés JG. Time course of recovery following resistance training leading or not to failure. Eur J Appl Physiol. 2017;117(12):2387-2399. doi:10.1007/s00421-017-3725-7", "u": "https://doi.org/10.1007/s00421-017-3725-7"}, {"k": "pelland2026", "f": "Pelland JC, Remmert JF, Robinson ZP, Hinson SR, Zourdos MC. The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gains. Sports Med. 2026;56(2):481-505. doi:10.1007/s40279-025-02344-w", "u": "https://doi.org/10.1007/s40279-025-02344-w"}, {"k": "remmert2025", "f": "Remmert JF, Pelland JC, Robinson ZP, Hinson SR, Zourdos MC. Is There Too Much of a Good Thing? Meta-Regressions of the Effect of Per-Session Volume on Hypertrophy and Strength. SportRxiv [preprint, not peer reviewed]. 2025. doi:10.51224/SRXIV.537", "u": "https://sportrxiv.org/index.php/server/preprint/view/537"}, {"k": "schoenfeld2019freq", "f": "Schoenfeld BJ, Grgic J, Krieger J. How many times per week should a muscle be trained to maximize muscle hypertrophy? A systematic review and meta-analysis of studies examining the effects of resistance training frequency. J Sports Sci. 2019;37(11):1286-1295. doi:10.1080/02640414.2018.1555906", "u": "https://doi.org/10.1080/02640414.2018.1555906"}, {"k": "grgic2018freq", "f": "Grgic J, Schoenfeld BJ, Davies TB, Lazinica B, Krieger JW, Pedisic Z. Effect of Resistance Training Frequency on Gains in Muscular Strength: A Systematic Review and Meta-Analysis. Sports Med. 2018;48(5):1207-1220. doi:10.1007/s40279-018-0872-x", "u": "https://doi.org/10.1007/s40279-018-0872-x"}, {"k": "bazValle2022", "f": "Baz-Valle E, Balsalobre-Fernández C, Alix-Fages C, Santos-Concejero J. A Systematic Review of The Effects of Different Resistance Training Volumes on Muscle Hypertrophy. J Hum Kinet. 2022;81:199-210. doi:10.2478/hukin-2022-0017", "u": "https://doi.org/10.2478/hukin-2022-0017"}, {"k": "schoenfeld2019vol", "f": "Schoenfeld BJ, Contreras B, Krieger J, Grgic J, Delcastillo K, Belliard R, Alto A. Resistance Training Volume Enhances Muscle Hypertrophy but Not Strength in Trained Men. Med Sci Sports Exerc. 2019;51(1):94-103. doi:10.1249/MSS.0000000000001764", "u": "https://doi.org/10.1249/MSS.0000000000001764"}, {"k": "aube2022", "f": "Aube D, Wadhi T, Rauch J, Anand A, Barakat C, Pearson J, et al. Progressive Resistance Training Volume: Effects on Muscle Thickness, Mass, and Strength Adaptations in Resistance-Trained Individuals. J Strength Cond Res. 2022;36(3):600-607. doi:10.1519/JSC.0000000000003524", "u": "https://doi.org/10.1519/JSC.0000000000003524"}, {"k": "camargo2026", "f": "Camargo JBB, Bittencourt D, Michel JM, Silva DG, Bergamasco JGA, Berry AC, et al. Large increases in resistance training volume do not impair muscle hypertrophy or anabolic-catabolic molecular signaling in trained individuals. J Appl Physiol. 2026;141(2):477-493. doi:10.1152/japplphysiol.00284.2026", "u": "https://doi.org/10.1152/japplphysiol.00284.2026"}, {"k": "rantila2026", "f": "Räntilä A, Ahtiainen JP. Exploring the Upper Limits of Resistance Training Volume for Muscle Hypertrophy and Strength in Trained Athletes. J Sci Sport Exerc. 2026 (online 28 Jul 2026):1-11. doi:10.1007/s42978-026-00387-7", "u": "https://doi.org/10.1007/s42978-026-00387-7"}, {"k": "acsm2026", "f": "Currier BS, D'Souza AC, Singh MAF, Lowisz CV, Rawson ES, Schoenfeld BJ, et al. American College of Sports Medicine Position Stand. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews. Med Sci Sports Exerc. 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897", "u": "https://doi.org/10.1249/MSS.0000000000003897"}, {"k": "huang2025", "f": "Huang Z, Sun J, Li D, Chen C, Wang D. Autoregulated resistance training for maximal strength enhancement: A systematic review and network meta-analysis. J Exerc Sci Fit. 2025;23(4):360-369. doi:10.1016/j.jesf.2025.07.006", "u": "https://doi.org/10.1016/j.jesf.2025.07.006"}, {"k": "hickmott2022", "f": "Hickmott LM, Chilibeck PD, Shaw KA, Butcher SJ. The Effect of Load and Volume Autoregulation on Muscular Strength and Hypertrophy: A Systematic Review and Meta-Analysis. Sports Med Open. 2022;8(1):9. doi:10.1186/s40798-021-00404-9", "u": "https://doi.org/10.1186/s40798-021-00404-9"}, {"k": "nuzzo2024", "f": "Nuzzo JL, Pinto MD, Nosaka K, Steele J. Maximal Number of Repetitions at Percentages of the One Repetition Maximum: A Meta-Regression and Moderator Analysis of Sex, Age, Training Status, and Exercise. Sports Med. 2024;54(2):303-321. doi:10.1007/s40279-023-01937-7", "u": "https://doi.org/10.1007/s40279-023-01937-7"}, {"k": "reynolds2006", "f": "Reynolds JM, Gordon TJ, Robergs RA. Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. J Strength Cond Res. 2006;20(3):584-592. doi:10.1519/R-15304.1", "u": "https://doi.org/10.1519/R-15304.1"}, {"k": "moesgaard2022", "f": "Moesgaard L, Beck MM, Christiansen L, Aagaard P, Lundbye-Jensen J. Effects of Periodization on Strength and Muscle Hypertrophy in Volume-Equated Resistance Training Programs: A Systematic Review and Meta-analysis. Sports Med. 2022;52(7):1647-1666. doi:10.1007/s40279-021-01636-1", "u": "https://doi.org/10.1007/s40279-021-01636-1"}, {"k": "acsm2009", "f": "American College of Sports Medicine (Ratamess NA, Alvar BA, Evetoch TK, Housh TJ, Kibler WB, Kraemer WJ, Triplett NT). American College of Sports Medicine position stand. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687-708. doi:10.1249/MSS.0b013e3181915670", "u": "https://doi.org/10.1249/MSS.0b013e3181915670"}, {"k": "varovic2025", "f": "Varovic D, Wolf M, Schoenfeld BJ, Steele J, Grgic J, Mikulic P. Does Muscle Length Influence Regional Hypertrophy? A Systematic Review and Meta-Analysis. Int J Sports Med. 2025;46(14):1027-1036. doi:10.1055/a-2615-4935", "u": "https://doi.org/10.1055/a-2615-4935"}, {"k": "wolf2025", "f": "Wolf M, Androulakis Korakakis P, Piñero A, Mohan AE, Hermann T, Augustin F, et al. Lengthened partial repetitions elicit similar muscular adaptations as full range of motion repetitions during resistance training in trained individuals. PeerJ. 2025;13:e18904. doi:10.7717/peerj.18904", "u": "https://doi.org/10.7717/peerj.18904"}, {"k": "maeo2021", "f": "Maeo S, Huang M, Wu Y, Sakurai H, Kusagawa Y, Sugiyama T, et al. Greater Hamstrings Muscle Hypertrophy but Similar Damage Protection after Training at Long versus Short Muscle Lengths. Med Sci Sports Exerc. 2021;53(4):825-837. doi:10.1249/MSS.0000000000002523", "u": "https://doi.org/10.1249/MSS.0000000000002523"}, {"k": "maeo2023", "f": "Maeo S, Wu Y, Huang M, Sakurai H, Kusagawa Y, Sugiyama T, Kanehisa H, Isaka T. Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position. Eur J Sport Sci. 2023;23(7):1240-1250. doi:10.1080/17461391.2022.2100279", "u": "https://doi.org/10.1080/17461391.2022.2100279"}, {"k": "singer2024", "f": "Singer A, Wolf M, Generoso L, Arias E, Delcastillo K, Echevarria E, et al. Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. Front Sports Act Living. 2024;6:1429789. doi:10.3389/fspor.2024.1429789", "u": "https://doi.org/10.3389/fspor.2024.1429789"}, {"k": "grgic2018rest", "f": "Grgic J, Schoenfeld BJ, Skrepnik M, Davies TB, Mikulic P. Effects of Rest Interval Duration in Resistance Training on Measures of Muscular Strength: A Systematic Review. Sports Med. 2018;48(1):137-151. doi:10.1007/s40279-017-0788-x", "u": "https://doi.org/10.1007/s40279-017-0788-x"}, {"k": "coleman2024", "f": "Coleman M, Burke R, Augustin F, Piñero A, Maldonado J, Fisher JP, et al. Gaining more from doing less? The effects of a one-week deload period during supervised resistance training on muscular adaptations. PeerJ. 2024;12:e16777. doi:10.7717/peerj.16777", "u": "https://doi.org/10.7717/peerj.16777"}, {"k": "rogerson2024", "f": "Rogerson D, Nolan D, Androulakis Korakakis P, Immonen V, Wolf M, Bell L. Deloading Practices in Strength and Physique Sports: A Cross-sectional Survey. Sports Med Open. 2024;10:26. doi:10.1186/s40798-024-00691-y", "u": "https://doi.org/10.1186/s40798-024-00691-y"}, {"k": "bell2023", "f": "Bell L, Strafford BW, Coleman M, Androulakis Korakakis P, Nolan D. Integrating Deloading into Strength and Physique Sports Training Programmes: An International Delphi Consensus Approach. Sports Med Open. 2023;9(1):87. doi:10.1186/s40798-023-00633-0", "u": "https://doi.org/10.1186/s40798-023-00633-0"}, {"k": "kassiano2024", "f": "Kassiano W, Costa B, Kunevaliki G, Nunes JP, Castro-e-Souza P, de Paula Felipe J, et al. Muscle hypertrophy and strength adaptations to systematically varying resistance exercises. Res Q Exerc Sport. 2025;96(2):371-381 (online Oct 2024). doi:10.1080/02701367.2024.2409961", "u": "https://doi.org/10.1080/02701367.2024.2409961"}, {"k": "swinton2011", "f": "Swinton PA, Stewart A, Agouris I, Keogh JW, Lloyd R. A biomechanical analysis of straight and hexagonal barbell deadlifts using submaximal loads. J Strength Cond Res. 2011;25(7):2000-2009. doi:10.1519/JSC.0b013e3181e73f87", "u": "https://doi.org/10.1519/JSC.0b013e3181e73f87"}, {"k": "ramirez2022", "f": "Ramirez VJ, Bazrgari B, Gao F, Samaan M. Low Back Biomechanics during Repetitive Deadlifts: A Narrative Review. IISE Trans Occup Ergon Hum Factors. 2022;10(1):34-46. doi:10.1080/24725838.2021.2015642", "u": "https://doi.org/10.1080/24725838.2021.2015642"}, {"k": "herbert2011", "f": "Herbert RD, de Noronha M, Kamper SJ. Stretching to prevent or reduce muscle soreness after exercise. Cochrane Database Syst Rev. 2011;(7):CD004577. doi:10.1002/14651858.CD004577.pub3", "u": "https://doi.org/10.1002/14651858.CD004577.pub3"}, {"k": "guo2017", "f": "Guo J, Li L, Gong Y, Zhu R, Xu J, Zou J, Chen X. Massage Alleviates Delayed Onset Muscle Soreness after Strenuous Exercise: A Systematic Review and Meta-Analysis. Front Physiol. 2017;8:747. doi:10.3389/fphys.2017.00747", "u": "https://doi.org/10.3389/fphys.2017.00747"}, {"k": "wiewelhove2019", "f": "Wiewelhove T, Döweling A, Schneider C, Hottenrott L, Meyer T, Kellmann M, Pfeiffer M, Ferrauti A. A Meta-Analysis of the Effects of Foam Rolling on Performance and Recovery. Front Physiol. 2019;10:376. doi:10.3389/fphys.2019.00376", "u": "https://doi.org/10.3389/fphys.2019.00376"}, {"k": "mchugh2003", "f": "McHugh MP. Recent advances in the understanding of the repeated bout effect: the protective effect against muscle damage from a single bout of eccentric exercise. Scand J Med Sci Sports. 2003;13(2):88-97. doi:10.1034/j.1600-0838.2003.02477.x", "u": "https://doi.org/10.1034/j.1600-0838.2003.02477.x"}, {"k": "thomas2018", "f": "Thomas E, Bianco A, Paoli A, Palma A. The Relation Between Stretching Typology and Stretching Duration: The Effects on Range of Motion. Int J Sports Med. 2018;39(4):243-254. doi:10.1055/s-0044-101146", "u": "https://doi.org/10.1055/s-0044-101146"}, {"k": "ingram2025", "f": "Ingram LA, Tomkinson GR, d'Unienville NMA, Gower B, Gleadhill S, Boyle T, Bennett H. Optimising the Dose of Static Stretching to Improve Flexibility: A Systematic Review, Meta-analysis and Multivariate Meta-regression. Sports Med. 2025;55(3):597-617. doi:10.1007/s40279-024-02143-9", "u": "https://doi.org/10.1007/s40279-024-02143-9"}, {"k": "arntz2023", "f": "Arntz F, Markov A, Behm DG, Behrens M, Negra Y, Nakamura M, Moran J, Chaabene H. Chronic Effects of Static Stretching Exercises on Muscle Strength and Power in Healthy Individuals Across the Lifespan: A Systematic Review with Multi-level Meta-analysis. Sports Med. 2023;53(3):723-745. doi:10.1007/s40279-022-01806-9", "u": "https://doi.org/10.1007/s40279-022-01806-9"}, {"k": "fradkin2010", "f": "Fradkin AJ, Zazryn TR, Smoliga JM. Effects of Warming-up on Physical Performance: A Systematic Review With Meta-analysis. J Strength Cond Res. 2010;24(1):140-148. doi:10.1519/JSC.0b013e3181c643a0", "u": "https://doi.org/10.1519/JSC.0b013e3181c643a0"}, {"k": "kay2012", "f": "Kay AD, Blazevich AJ. Effect of Acute Static Stretch on Maximal Muscle Performance: A Systematic Review. Med Sci Sports Exerc. 2012;44(1):154-164. doi:10.1249/MSS.0b013e318225cb27", "u": "https://doi.org/10.1249/MSS.0b013e318225cb27"}, {"k": "gross2015", "f": "Gross A, Kay TM, Paquin JP, Blanchette S, Lalonde P, Christie T, et al. Exercises for mechanical neck disorders. Cochrane Database Syst Rev. 2015;1:CD004250. doi:10.1002/14651858.CD004250.pub5", "u": "https://doi.org/10.1002/14651858.CD004250.pub5"}, {"k": "schumann2022", "f": "Schumann M, Feuerbacher JF, Sünkeler M, Freitag N, Rønnestad BR, Doma K, et al. Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis. Sports Med. 2022;52(3):601-612. doi:10.1007/s40279-021-01587-7", "u": "https://doi.org/10.1007/s40279-021-01587-7"}, {"k": "murlasits2018", "f": "Murlasits Z, Kneffel Z, Thalib L. The physiological effects of concurrent strength and endurance training sequence: A systematic review and meta-analysis. J Sports Sci. 2018;36(11):1212-1219. doi:10.1080/02640414.2017.1364405", "u": "https://doi.org/10.1080/02640414.2017.1364405"}, {"k": "mandsager2018", "f": "Mandsager K, Harb S, Cremer P, Phelan D, Nissen SE, Jaber W. Association of Cardiorespiratory Fitness With Long-term Mortality Among Adults Undergoing Exercise Treadmill Testing. JAMA Netw Open. 2018;1(6):e183605. doi:10.1001/jamanetworkopen.2018.3605", "u": "https://doi.org/10.1001/jamanetworkopen.2018.3605"}, {"k": "kassiano2022", "f": "Kassiano W, Nunes JP, Costa B, Ribeiro AS, Schoenfeld BJ, Cyrino ES. Does Varying Resistance Exercises Promote Superior Muscle Hypertrophy and Strength Gains? A Systematic Review. J Strength Cond Res. 2022;36(6):1753-1762. doi:10.1519/JSC.0000000000004258", "u": "https://doi.org/10.1519/JSC.0000000000004258"}, {"k": "bazValle2019", "f": "Baz-Valle E, Schoenfeld BJ, Torres-Unda J, Santos-Concejero J, Balsalobre-Fernández C. The effects of exercise variation in muscle thickness, maximal strength and motivation in resistance trained men. PLoS One. 2019;14(12):e0226989. doi:10.1371/journal.pone.0226989", "u": "https://doi.org/10.1371/journal.pone.0226989"}, {"k": "fonseca2014", "f": "Fonseca RM, Roschel H, Tricoli V, de Souza EO, Wilson JM, Laurentino GC, et al. Changes in Exercises Are More Effective Than in Loading Schemes to Improve Muscle Strength. J Strength Cond Res. 2014;28(11):3085-3092. doi:10.1519/JSC.0000000000000539", "u": "https://doi.org/10.1519/JSC.0000000000000539"}, {"k": "alizadeh2023", "f": "Alizadeh S, Daneshjoo A, Zahiri A, Anvar SH, Goudini R, Hicks JP, et al. Resistance Training Induces Improvements in Range of Motion: A Systematic Review and Meta-Analysis. Sports Med. 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x", "u": "https://doi.org/10.1007/s40279-022-01804-x"}, {"k": "afonso2021", "f": "Afonso J, Ramirez-Campillo R, Moscão J, Rocha T, Zacca R, Martins A, et al. Strength Training versus Stretching for Improving Range of Motion: A Systematic Review and Meta-Analysis. Healthcare (Basel). 2021;9(4):427. doi:10.3390/healthcare9040427", "u": "https://doi.org/10.3390/healthcare9040427"}, {"k": "helms2023", "f": "Helms ER, Spence AJ, Sousa C, Kreiger J, Taylor S, Oranchuk DJ, et al. Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in Resistance-Trained Individuals: A Parallel Groups Design. Sports Med Open. 2023;9(1):102. doi:10.1186/s40798-023-00651-y", "u": "https://doi.org/10.1186/s40798-023-00651-y"}, {"k": "slater2019", "f": "Slater GJ, Dieter BP, Marsh DJ, Helms ER, Shaw G, Iraki J. Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy Associated With Resistance Training. Front Nutr. 2019;6:131. doi:10.3389/fnut.2019.00131", "u": "https://doi.org/10.3389/fnut.2019.00131"}, {"k": "iraki2019", "f": "Iraki J, Fitschen P, Espinar S, Helms E. Nutrition Recommendations for Bodybuilders in the Off-Season: A Narrative Review. Sports (Basel). 2019;7(7):154. doi:10.3390/sports7070154", "u": "https://doi.org/10.3390/sports7070154"}, {"k": "knowles2018", "f": "Knowles OE, Drinkwater EJ, Urwin CS, Lamon S, Aisbett B. Inadequate sleep and muscle strength: Implications for resistance training. J Sci Med Sport. 2018;21(9):959-968. doi:10.1016/j.jsams.2018.01.012", "u": "https://doi.org/10.1016/j.jsams.2018.01.012"}, {"k": "lamon2021", "f": "Lamon S, Morabito A, Arentson-Lantz E, Knowles O, Vincent GE, Condo D, et al. The effect of acute sleep deprivation on skeletal muscle protein synthesis and the hormonal environment. Physiol Rep. 2021;9(1):e14660. doi:10.14814/phy2.14660", "u": "https://doi.org/10.14814/phy2.14660"}, {"k": "duran2023", "f": "Duran AT, Friel CP, Serafini MA, Ensari I, Cheung YK, Diaz KM. Breaking Up Prolonged Sitting to Improve Cardiometabolic Risk: Dose-Response Analysis of a Randomized Crossover Trial. Med Sci Sports Exerc. 2023;55(5):847-855. doi:10.1249/MSS.0000000000003109", "u": "https://doi.org/10.1249/MSS.0000000000003109"}, {"k": "dunstan2012", "f": "Dunstan DW, Kingwell BA, Larsen R, Healy GN, Cerin E, Hamilton MT, et al. Breaking Up Prolonged Sitting Reduces Postprandial Glucose and Insulin Responses. Diabetes Care. 2012;35(5):976-983. doi:10.2337/dc11-1931", "u": "https://doi.org/10.2337/dc11-1931"}, {"k": "ekelund2016", "f": "Ekelund U, Steene-Johannessen J, Brown WJ, Fagerland MW, Owen N, Powell KE, et al. Does physical activity attenuate, or even eliminate, the detrimental association of sitting time with mortality? A harmonised meta-analysis of data from more than 1 million men and women. Lancet. 2016;388(10051):1302-1310. doi:10.1016/S0140-6736(16)30370-1", "u": "https://doi.org/10.1016/S0140-6736(16)30370-1"}, {"k": "reynolds2019", "f": "Reynolds A, Mann J, Cummings J, Winter N, Mete E, Te Morenga L. Carbohydrate quality and human health: a series of systematic reviews and meta-analyses. Lancet. 2019;393(10170):434-445. doi:10.1016/S0140-6736(18)31809-9", "u": "https://doi.org/10.1016/S0140-6736(18)31809-9"}, {"k": "ramosCampo2024", "f": "Ramos-Campo DJ, Benito-Peinado PJ, Andreu-Caravaca L, Rojo-Tirado MA, Rubio-Arias JÁ. Efficacy of Split Versus Full-Body Resistance Training on Strength and Muscle Growth: A Systematic Review With Meta-Analysis. J Strength Cond Res. 2024;38(7):1330-1340. doi:10.1519/JSC.0000000000004774", "u": "https://doi.org/10.1519/JSC.0000000000004774"}, {"k": "nunes2021", "f": "Nunes JP, Grgic J, Cunha PM, Ribeiro AS, Schoenfeld BJ, de Salles BF, Cyrino ES. What influence does resistance exercise order have on muscular strength gains and muscle hypertrophy? A systematic review and meta-analysis. Eur J Sport Sci. 2021;21(2):149-157. doi:10.1080/17461391.2020.1733672", "u": "https://doi.org/10.1080/17461391.2020.1733672"}, {"k": "ribeiro2014", "f": "Ribeiro AS, Romanzini M, Schoenfeld BJ, Souza MF, Avelar A, Cyrino ES. Effect of different warm-up procedures on the performance of resistance training exercises. Percept Mot Skills. 2014;119(1):133-145. doi:10.2466/25.29.PMS.119c17z7", "u": "https://doi.org/10.2466/25.29.PMS.119c17z7"}, {"k": "abad2011", "f": "Abad CCC, Prado ML, Ugrinowitsch C, Tricoli V, Barroso R. Combination of general and specific warm-ups improves leg-press one repetition maximum compared with specific warm-up in trained individuals. J Strength Cond Res. 2011;25(8):2242-2245. doi:10.1519/JSC.0b013e3181e8611b", "u": "https://doi.org/10.1519/JSC.0b013e3181e8611b"}];
+const WHY_CARDS = [{"t": "Strength and size: two jobs, two kinds of day", "b": "Strength is specific. It grows most from heavy sets of about 2–6 reps (roughly 80% of your max or more), practised often. Muscle is far less picky: across hundreds of trials, nearly every sensible way of lifting built muscle about equally well. So the heavy days chase strength, the muscle days pile up growth with joint-friendly loads, and the heavy days count toward growth too.", "r": ["currier2023", "lopez2021", "cumming2025"]}, {"t": "The best reps for muscle growth", "b": "Muscle grows about equally across a wide span of rep counts, from heavy fives to sets of 20–30, as long as each set ends close to failure. Growth climbs a little as sets get closer to failure. The practical sweet spot is 6–12 reps stopping 1–3 short. That's heavy enough to be efficient, light enough to be kind to joints, and in the range where your reps-in-reserve calls are accurate.", "r": ["lopez2021", "cumming2025", "robinson2024"]}, {"t": "High-rep sets have to be hard", "b": "The evidence that light, high-rep sets build as much muscle as heavy ones comes from sets taken all the way to failure. Very light weights, around 20% of max, grew only about half as much even then. Above 12 reps, people's sense of how many reps are left gets much worse, usually on the cautious side. So sets meant to be 15–20+ reps, like calves, lateral raises and rear delts, aim for 1 rep left, and the app never prescribes more than 30 reps.", "r": ["lopez2021", "lasevicius2018", "halperin2022"]}, {"t": "A day at home still counts", "b": "Muscle grows about equally across a wide span of rep counts as long as each set ends close to failure, so a light pair of dumbbells still does the job when the set runs long and ends 1–2 short. That is why a home session opens the reps to 8–20 and tightens the effort. Two limits. Very light weights, around 20% of max, grew only about half as much even to failure, so at the top of the range the app tells you to slow the lowering or work one side at a time. And strength is specific to heavy sets, so the heavy lifts wait for the gym. A home session counts toward the week's sets per muscle and keeps the days turning over, but it never changes a gym weight.", "r": ["lopez2021", "lasevicius2018", "currier2023"]}, {"t": "How close to failure", "b": "Growth improves a little as sets end closer to failure: about half a percentage point more muscle for each rep closer, over a couple of months. In trained lifters, stopping 1–2 reps short matched going all the way, with less fatigue. Strength barely cares; the weight on the bar drives it, not the grind. So muscle-day sets end 1–3 reps short, and heavy days never grind.", "r": ["robinson2024", "refalo2023", "refalo2024"]}, {"t": "Failure is a tool, not a rule", "b": "In one trial, bench and squat sets taken to failure needed 48–72 hours for full recovery, against about 6 hours for the same work stopped about 5 reps short. In another, trained men who trained to failure gained slightly less bench strength. The small upside of failure shows up mostly when you do very few sets. So failure is allowed only on the final set of machine and isolation work, from the Build phase on, and never on heavy barbell or hinge lifts.", "r": ["moranNavarro2017", "robinson2025", "hermann2025"]}, {"t": "How your weights are predicted", "b": "Each lift has a level: an estimated max from your working sets in that slot, weight × (1 + (reps + reps-in-reserve) ÷ 30), averaged over your last two sessions. Warm-ups don't count. The card shows the heaviest weight you can actually load that should give today's target reps with today's reps-in-reserve, and the math behind it. On the last set you keep going until you have the planned reps left, so the next prediction learns from a real rep count. The level is a training number for that exercise, not a tested max: how reps fall as weight rises differs between lifts and between people.", "r": ["reynolds2006", "nuzzo2024", "hickmott2022"]}, {"t": "Why the prediction is cautious", "b": "Lifters misjudge reps-in-reserve by about one rep on average, usually thinking they have fewer left than they do, though the calls get better with practice. So the app reads your strongest working set that ended within three reps of failure (calls that close are the most accurate, and later sets carry fatigue), averages two sessions, and adds about one loadable step per session at most — a little more only when a weight was clearly too light. If you do exactly what the card says and skip the reps-in-reserve tap, it assumes you were on target: the weight never drifts down, and it won't step up until the tap (or, on high-rep work, two sessions in a row at the top). Adjusting load by effort like this works at least as well as fixed percentages.", "r": ["halperin2022", "martikainen2025", "hickmott2022"]}, {"t": "Why the weight moves between sets", "b": "Every card names an effort: how many reps to leave in the tank. After each set the app works out what the next set would be at the same weight, allowing about one rep of tiredness (two on short-rest lifts). If that still beats the card by a rep or more, the next set goes up one loadable step. If it would fall under the rep range, or the set ended clearly harder than planned, the next set comes down a step; on the heavy lifts one rep harder is enough, because the next set will be harder still. One rep easier changes nothing: it is inside the margin of the estimate. The + button means more than three left, with no upper limit: it could be five or fifteen. The app does not guess a number from it. A + set always moves the next one, and a second + in a row moves it two steps (never more than about a tenth of the load), until a set comes back with a number. Calls that far from failure are the least exact, and they usually run on the cautious side. When the next weight up is too big a jump, the weight stays and the rep target goes up instead. Adjusting load by effort like this works at least as well as fixed percentages, and growth improves a little as sets end closer to failure, so a set that ends with four or more left is doing less than the plan intends.", "r": ["halperin2022", "hickmott2022", "robinson2024"]}, {"t": "Adding reps is progress too", "b": "In trained lifters, adding reps at the same weight built as much muscle as adding weight, and nearly as much strength. So on muscle days the weight holds while the card's aim climbs one rep at a time. Once every set reaches the top of the range at the planned effort, the weight steps up and the reps reset. When the next dumbbell is too big a jump, you earn it with a few extra reps first. If even that can't bridge it, the app says so and suggests a machine or cable with finer steps.", "r": ["plotkin2022", "acsm2009"]}, {"t": "Volume is the main dial for size", "b": "More hard sets per muscle per week means more growth, with diminishing returns. About 10–20 sets per muscle per week is the productive zone; well past 20 added little in trained lifters and cost a lot of fatigue. Strength needs far less: a few heavy sets of a lift per session do most of the work. Volume climbs one set at a time in the Build phases instead of starting high.", "r": ["pelland2026", "bazValle2022", "aube2022"]}, {"t": "Why the set counts differ", "b": "A lift's set count comes from two things: its job in the day and the phase of the block. The heavy lift goes first and gets the most work. Across 11 studies, strength grew most in the lifts done first in a session. For muscle growth the order made no difference, which is why the later lifts can be shorter: growth follows hard sets per muscle per week, and the later lifts work muscles the earlier ones already hit. Build adds one set to the supporting lifts. A main lift stays at four, and the set it gives up goes to the incline press spot, because chest gets the fewest sets of the big muscles in this plan. Single-leg lifts show two sets because each set is done on both legs. Every card has a line that says where its own number comes from.", "r": ["nunes2021", "pelland2026", "bazValle2022"]}, {"t": "Warm-up sets: how many, and why", "b": "Warm-up sets take you from cold to the working weight. The research on them is thin, and it gives two fixed points. Before a one-rep max test, a fuller warm-up lifted more weight. Before sets at about an 8-rep weight taken to failure, a warm-up made no difference to the reps done. So the count steps down one at a time as the sets get lighter. On a main lift with a bar or plates: sets of 5 reps or fewer get five warm-up sets, the last at about 85% of the working weight. Sets that top out at 6 get four (80%), sets up to 8 get three (75%), and anything lighter gets two (65%). The count is not picked: it is how many steps it takes to reach that last weight from an empty bar. A later lift on a bar or sled gets one step fewer because you are already warm, and machines, cables and dumbbells after the first lift get none. Only the two ends of the scale are measured. The steps between them are a straight line drawn from one to the other.", "r": ["abad2011", "ribeiro2014"]}, {"t": "Twice a week is enough", "b": "With the same weekly sets, training a muscle once, twice or three times a week grows it about the same. Training each muscle twice, as this split does, keeps any one session from getting too long. Past about 10 hard sets for one muscle in one session, extra sets stop adding measurable growth. A missed session's sets are better made up on the next similar day than with an extra day.", "r": ["schoenfeld2019freq", "pelland2026", "remmert2025"]}, {"t": "Split or full body: your call", "b": "Fourteen trials with 392 lifters compared split routines with full-body routines and found similar strength and similar muscle growth. So the week layout is about what you will show up for. Upper / Lower, Full body and Hybrid here deal the same lifts across four days, so weekly sets per muscle are identical and every lift keeps its weight history when you switch.", "r": ["ramosCampo2024", "schoenfeld2019freq"]}, {"t": "Rest long enough to lift well", "b": "Resting more than about a minute between sets grows slightly more muscle, mostly because you keep your reps up. Beyond about 90 seconds, more rest adds little for size. For heavy strength work, trained lifters do better with two minutes or more. Heavy lifts get 3 minutes early in the block and up to 5 near the peak; accessories get 90 seconds.", "r": ["singer2024", "grgic2018rest"]}, {"t": "Load the stretch", "b": "In two trials that measured muscle size with scans, loading a muscle in its stretched position grew it more than the shortened-position version of the same move. A seated leg curl beat a lying curl for the hamstrings, and overhead triceps extensions beat neutral-arm extensions, even with about a third less weight. So the seated curl and the overhead extension are the defaults, each with its own weight history, and the old versions stay as alternatives if a position doesn't agree with you.", "r": ["maeo2021", "maeo2023"]}, {"t": "Full range stays the default", "b": "Half-reps in the stretched part of the range built about as much muscle as full reps in trained lifters. Training at longer muscle lengths gives at most a small edge. Strength stays specific to the range you train, and the end-of-block test is full range. So every lift is full range, with a one-second pause in the stretch on muscle-day work. Partials aren't prescribed.", "r": ["wolf2025", "varovic2025"]}, {"t": "Where to put your attention", "b": "Two cues, two jobs. Thinking about what you move — push the floor away, drive the bar up — reliably helps skill and force, so a heavy lift leads with that cue. Thinking about the muscle raises its activity at light and moderate loads; in a bench-press study the effect was gone by about 80% of max. One eight-week trial found more biceps growth with the squeeze cue, and no difference in the thigh. So lighter sets lead with the squeeze. The growth finding is one small study in untrained men: a tiebreaker, not a law.", "r": ["wulf2013", "calatayud2016", "schoenfeld2018focus"]}, {"t": "Phases and effort ramps", "b": "Reps-in-reserve steps down across the block on the heavy lifts, from 3 to 2 to 1. Ramping like this gave the same strength and size as training near failure every week, with less effort, and reps-in-reserve calls got more accurate along the way. Alternating heavy days with lighter muscle days beat a straight-line plan for strength in trained lifters.", "r": ["martikainen2025", "moesgaard2022"]}, {"t": "Deloads: fewer sets, same weight", "b": "Deloads cut sets, not weight. In the only trial, a full week off added no muscle and cost a little strength. Strength and physique athletes report a lighter week about every 3–8 weeks, 5.6 on average. A coach consensus panel agreed deloads can be planned, triggered by fatigue, or both, and that the weight can stay the same when volume drops. Here they're planned for holiday weeks, and the app offers an earlier one if your lifts slide two sessions running.", "r": ["coleman2024", "rogerson2024", "bell2023"]}, {"t": "Spine-friendly by design", "b": "Compared with a straight bar, the trap bar cut lower-back load by about 8–15% at light-to-moderate weights. At 70–80% of max the difference was no longer significant, and heavier loads weren't tested, so heavy trap-bar sets still need a hard brace and at least two reps in reserve. Belt and hack squats load the legs without a bar on the spine, and chest-supported rows take the lower back out of rowing. Planned variation between days works as well as fixed exercises, and each variant keeps its own weight history.", "r": ["swinton2011", "ramirez2022", "kassiano2024"]}, {"t": "The pull-up ladder", "b": "For heavier lifters, the real load on a pull-up is bodyweight minus assistance, so that's what the app tracks, using your latest weigh-in. The same prediction rules apply as for the barbell. No study has tested pull-up progressions specifically, so this applies the general load evidence, and the app learns your own reps-versus-load curve from your logs.", "r": ["currier2023", "nuzzo2024"]}, {"t": "Mobility: what stretching does, and what it doesn't", "b": "Stretching doesn't stop next-day soreness: before or after lifting, it cut soreness by about one point on a 100-point scale. Massage helps sore muscles feel better, and foam rolling helps a little, so sore areas get a roller or your hands plus easy movement instead of a stretch. A lift you're new to, or back to after a few weeks, leaves you sorer than a familiar one, so it counts extra. Stretching does loosen tight spots over weeks. Mild 30-second holds are enough; about 5 minutes a week per area does the job and gains level off near 10, so the app tracks your minutes per side and stops adding holds at 10. Daily stretching won't cost you strength. Right before lifting, a movement warm-up and ramp-up sets work best; holds under a minute are fine, longer ones cost a little strength. For a stiff neck and traps, strength work for the neck, shoulders and upper back has the best evidence, so the daily routine includes 2 minutes of it, except on days you've already done an Upper session. The desk reset, the time cutoffs and the exact seconds per move are design choices.", "r": ["herbert2011", "guo2017", "wiewelhove2019", "mchugh2003", "thomas2018", "ingram2025", "arntz2023", "fradkin2010", "kay2012", "gross2015"]}, {"t": "Rotating lifts on purpose", "b": "A review of eight studies, all in young men, found that some planned variation helps a muscle grow across its regions and builds strength, while frequent or random swapping may hold gains back. In one trial, picking exercises at random every session gave about the same size and strength as fixed exercises, and motivation improved. In another, the groups that varied exercises grew every head of the quadriceps; the fixed-exercise groups missed one or two, though total growth was similar. So accessory and muscle-day lifts stay put for a few sessions, long enough for the weight to climb, then rotate to the version done longest ago. The heavy lifts and the ladder stay for the whole block: strength is specific to the lift you practise, and they are the ones tested in the last week. They can change between blocks. How many sessions a lift stays is a setting, not a finding.", "r": ["kassiano2022", "bazValle2019", "fonseca2014"]}, {"t": "Counting sets muscle by muscle", "b": "Across 67 studies and 2,058 lifters, growth was predicted best when a set counted in full for the muscle it trains directly and as half a set for a muscle that only helps. So every lift here names its direct muscles and its helpers, and Progress adds them up per muscle per week on that rule. When a lift rotates, the app picks the version whose direct muscles have had the least work this month, and says which muscle it is aiming at. Which muscles a lift counts for is a judgement from anatomy, not a measured result for each lift.", "r": ["pelland2026", "kassiano2022"]}, {"t": "Lifting through full range is mobility work", "b": "Across 55 studies, lifting with external load increased range of motion, no differently from stretching. Bodyweight-only training did not. A second analysis of 11 trials also found no difference between strength training and stretching, though those trials varied a lot. So deep, controlled reps with a pause in the stretch are the main mobility work here, and the guided routine covers what the lifting misses.", "r": ["alizadeh2023", "afonso2021"]}, {"t": "Cardio and lifting in the same week", "b": "Across 43 studies, adding aerobic training to lifting did not reduce muscle growth or maximal strength. Explosive strength took a small hit, mostly when both were done in the same session. When they share a session, order matters: lifting first gave about 4 kg more lower-body strength than cardio first, with no cost to aerobic fitness. So Zone 2 goes after the weights or on its own day, never before, and the finish screen offers it. In a cohort of 122,000 patients, higher fitness tracked with lower mortality with no upper limit found. That is observational, but it is why the cardio stays in during a bulk.", "r": ["schumann2022", "murlasits2018", "mandsager2018"]}, {"t": "Weigh in, gain slowly", "b": "A weigh-in when you start a session is enough to see the trend. In a small trial of trained lifters, a 15% surplus added more skinfold thickness than eating at maintenance, with no clear extra muscle; it did add more bench strength. Faster weight gain mostly tracked fat. A review of the question says the best surplus has never been pinned down and advises starting small, about 360–480 kcal a day, then adjusting. The bulk pace shown, a quarter to half a percent of bodyweight a week, is a published recommendation for novice and intermediate lifters; the lean-out and hold bands are design choices. Bodyweight also sets the real load on assisted pull-ups, so a stale number skews that card.", "r": ["helms2023", "slater2019", "iraki2019"]}, {"t": "Sleep is part of the program", "b": "In a review of 17 studies of moderate to weak quality, several short nights in a row reduced force in multi-joint lifts but not single-joint ones; one bad night did little. In a small lab study, one night with no sleep cut muscle protein synthesis after a meal by 18%. The sleep tap at the start of a session only records it. It doesn't change today's targets, so the pattern can be read against your lifts.", "r": ["knowles2018", "lamon2021"]}, {"t": "Break up the sitting", "b": "In 11 adults, five minutes of light walking every half hour was the only dose tested that lowered blood sugar across the day. Every dose, down to one minute an hour, lowered blood pressure. An earlier trial in overweight adults found two-minute walks every 20 minutes cut the blood sugar and insulin response to a meal. In pooled data on a million people, 60–75 minutes a day of moderate activity appeared to cancel the higher mortality tied to long sitting; that is observational and mostly self-reported. The desk reset follows from it: short, and often.", "r": ["duran2023", "dunstan2012", "ekelund2016"]}, {"t": "Carbs and fibre from real food", "b": "Across 185 cohort studies and 58 trials, people eating the most fibre had 15–30% lower all-cause and cardiovascular mortality than those eating the least. The largest drop was at 25–29 g a day, with hints of more above that. Fruit, vegetables, beans and whole grains twice a day gets most people there, and brings the carbohydrate that fuels lifting.", "r": ["reynolds2019"]}, {"t": "Protein & creatine", "b": "1.6–2.2 g/kg/day of protein is the well-replicated range for maximizing muscle gain, spread across meals. Creatine monohydrate (5 g/day) is the most researched supplement there is — strength, size, cheap and safe.", "r": [], "outside": true}, {"t": "Zone 2 + the sauna", "b": "Cardiorespiratory fitness is among the strongest predictors of long-term health, and frequent sauna use is linked to lower cardiovascular risk in large cohorts. A small, steady dose of both keeps that work going while the lifting does the building.", "r": [], "outside": true}];
+const WHY_REFS = [{"k": "currier2023", "f": "Currier BS, Mcleod JC, Banfield L, Beyene J, Welton NJ, D'Souza AC, et al. Resistance training prescription for muscle strength and hypertrophy in healthy adults: a systematic review and Bayesian network meta-analysis. Br J Sports Med. 2023;57(18):1211-1220. doi:10.1136/bjsports-2023-106807", "u": "https://doi.org/10.1136/bjsports-2023-106807"}, {"k": "lopez2021", "f": "Lopez P, Radaelli R, Taaffe DR, Newton RU, Galvão DA, Trajano GS, et al. Resistance Training Load Effects on Muscle Hypertrophy and Strength Gain: Systematic Review and Network Meta-analysis. Med Sci Sports Exerc. 2021;53(6):1206-1216. doi:10.1249/MSS.0000000000002585", "u": "https://doi.org/10.1249/MSS.0000000000002585"}, {"k": "robinson2024", "f": "Robinson ZP, Pelland JC, Remmert JF, Refalo MC, Jukic I, Steele J, Zourdos MC. Exploring the Dose-Response Relationship Between Estimated Resistance Training Proximity to Failure, Strength Gain, and Muscle Hypertrophy: A Series of Meta-Regressions. Sports Med. 2024;54(9):2209-2231. doi:10.1007/s40279-024-02069-2", "u": "https://doi.org/10.1007/s40279-024-02069-2"}, {"k": "refalo2023", "f": "Refalo MC, Helms ER, Trexler ET, Hamilton DL, Fyfe JJ. Influence of Resistance Training Proximity-to-Failure on Skeletal Muscle Hypertrophy: A Systematic Review with Meta-analysis. Sports Med. 2023;53(3):649-665. doi:10.1007/s40279-022-01784-y", "u": "https://doi.org/10.1007/s40279-022-01784-y"}, {"k": "refalo2024", "f": "Refalo MC, Helms ER, Robinson ZP, Hamilton DL, Fyfe JJ. Similar muscle hypertrophy following eight weeks of resistance training to momentary muscular failure or with repetitions-in-reserve in resistance-trained individuals. J Sports Sci. 2024;42(1):85-101. doi:10.1080/02640414.2024.2321021", "u": "https://doi.org/10.1080/02640414.2024.2321021"}, {"k": "cumming2025", "f": "Cumming KT, Elvatun IC, Kalenius R, Divljak G, Raastad T, Psilander N, Horwath O. Divergent strength gains but similar hypertrophy after low-load and high-load resistance exercise training in trained individuals: many roads lead to Rome. J Appl Physiol. 2025;139(3):685-697. doi:10.1152/japplphysiol.00353.2025", "u": "https://doi.org/10.1152/japplphysiol.00353.2025"}, {"k": "lasevicius2018", "f": "Lasevicius T, Ugrinowitsch C, Schoenfeld BJ, Roschel H, Tavares LD, De Souza EO, et al. Effects of different intensities of resistance training with equated volume load on muscle strength and hypertrophy. Eur J Sport Sci. 2018;18(6):772-780. doi:10.1080/17461391.2018.1450898", "u": "https://doi.org/10.1080/17461391.2018.1450898"}, {"k": "halperin2022", "f": "Halperin I, Malleron T, Har-Nir I, Androulakis-Korakakis P, Wolf M, Fisher J, Steele J. Accuracy in Predicting Repetitions to Task Failure in Resistance Exercise: A Scoping Review and Exploratory Meta-analysis. Sports Med. 2022;52(2):377-390. doi:10.1007/s40279-021-01559-x", "u": "https://doi.org/10.1007/s40279-021-01559-x"}, {"k": "plotkin2022", "f": "Plotkin D, Coleman M, Van Every D, Maldonado J, Oberlin D, Israetel M, et al. Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations. PeerJ. 2022;10:e14142. doi:10.7717/peerj.14142", "u": "https://doi.org/10.7717/peerj.14142"}, {"k": "hermann2025", "f": "Hermann T, Mohan AE, Enes A, Sapuppo M, Piñero A, Zamanzadeh A, et al. Without Fail: Muscular Adaptations in Single-Set Resistance Training Performed to Failure or with Repetitions-in-Reserve. Med Sci Sports Exerc. 2025;57(9):2021-2031. doi:10.1249/MSS.0000000000003728", "u": "https://doi.org/10.1249/MSS.0000000000003728"}, {"k": "robinson2025", "f": "Robinson Z, Macarilla C, Juber M, Cerminaro R, Benitez B, Pelland J, et al. The Effect of Resistance Training Proximity to Failure on Muscular Adaptations and Longitudinal Fatigue in Trained Men. Int J Strength Cond. 2025;5(1). doi:10.47206/ijsc.v5i1.393", "u": "https://doi.org/10.47206/ijsc.v5i1.393"}, {"k": "martikainen2025", "f": "Martikainen O, Niiranen H, Rytkönen T, Schoenfeld BJ, Ahtiainen JP, Hulmi JJ. Influence of Varying Proximity-to-Failure on Muscular Adaptations and Repetitions-in-Reserve Estimation Accuracy in Resistance-Trained Individuals. J Sci Sport Exerc. 2025 (early online). doi:10.1007/s42978-025-00338-8", "u": "https://doi.org/10.1007/s42978-025-00338-8"}, {"k": "moranNavarro2017", "f": "Morán-Navarro R, Pérez CE, Mora-Rodríguez R, de la Cruz-Sánchez E, González-Badillo JJ, Sánchez-Medina L, Pallarés JG. Time course of recovery following resistance training leading or not to failure. Eur J Appl Physiol. 2017;117(12):2387-2399. doi:10.1007/s00421-017-3725-7", "u": "https://doi.org/10.1007/s00421-017-3725-7"}, {"k": "pelland2026", "f": "Pelland JC, Remmert JF, Robinson ZP, Hinson SR, Zourdos MC. The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gains. Sports Med. 2026;56(2):481-505. doi:10.1007/s40279-025-02344-w", "u": "https://doi.org/10.1007/s40279-025-02344-w"}, {"k": "remmert2025", "f": "Remmert JF, Pelland JC, Robinson ZP, Hinson SR, Zourdos MC. Is There Too Much of a Good Thing? Meta-Regressions of the Effect of Per-Session Volume on Hypertrophy and Strength. SportRxiv [preprint, not peer reviewed]. 2025. doi:10.51224/SRXIV.537", "u": "https://sportrxiv.org/index.php/server/preprint/view/537"}, {"k": "schoenfeld2019freq", "f": "Schoenfeld BJ, Grgic J, Krieger J. How many times per week should a muscle be trained to maximize muscle hypertrophy? A systematic review and meta-analysis of studies examining the effects of resistance training frequency. J Sports Sci. 2019;37(11):1286-1295. doi:10.1080/02640414.2018.1555906", "u": "https://doi.org/10.1080/02640414.2018.1555906"}, {"k": "grgic2018freq", "f": "Grgic J, Schoenfeld BJ, Davies TB, Lazinica B, Krieger JW, Pedisic Z. Effect of Resistance Training Frequency on Gains in Muscular Strength: A Systematic Review and Meta-Analysis. Sports Med. 2018;48(5):1207-1220. doi:10.1007/s40279-018-0872-x", "u": "https://doi.org/10.1007/s40279-018-0872-x"}, {"k": "bazValle2022", "f": "Baz-Valle E, Balsalobre-Fernández C, Alix-Fages C, Santos-Concejero J. A Systematic Review of The Effects of Different Resistance Training Volumes on Muscle Hypertrophy. J Hum Kinet. 2022;81:199-210. doi:10.2478/hukin-2022-0017", "u": "https://doi.org/10.2478/hukin-2022-0017"}, {"k": "schoenfeld2019vol", "f": "Schoenfeld BJ, Contreras B, Krieger J, Grgic J, Delcastillo K, Belliard R, Alto A. Resistance Training Volume Enhances Muscle Hypertrophy but Not Strength in Trained Men. Med Sci Sports Exerc. 2019;51(1):94-103. doi:10.1249/MSS.0000000000001764", "u": "https://doi.org/10.1249/MSS.0000000000001764"}, {"k": "aube2022", "f": "Aube D, Wadhi T, Rauch J, Anand A, Barakat C, Pearson J, et al. Progressive Resistance Training Volume: Effects on Muscle Thickness, Mass, and Strength Adaptations in Resistance-Trained Individuals. J Strength Cond Res. 2022;36(3):600-607. doi:10.1519/JSC.0000000000003524", "u": "https://doi.org/10.1519/JSC.0000000000003524"}, {"k": "camargo2026", "f": "Camargo JBB, Bittencourt D, Michel JM, Silva DG, Bergamasco JGA, Berry AC, et al. Large increases in resistance training volume do not impair muscle hypertrophy or anabolic-catabolic molecular signaling in trained individuals. J Appl Physiol. 2026;141(2):477-493. doi:10.1152/japplphysiol.00284.2026", "u": "https://doi.org/10.1152/japplphysiol.00284.2026"}, {"k": "rantila2026", "f": "Räntilä A, Ahtiainen JP. Exploring the Upper Limits of Resistance Training Volume for Muscle Hypertrophy and Strength in Trained Athletes. J Sci Sport Exerc. 2026 (online 28 Jul 2026):1-11. doi:10.1007/s42978-026-00387-7", "u": "https://doi.org/10.1007/s42978-026-00387-7"}, {"k": "acsm2026", "f": "Currier BS, D'Souza AC, Singh MAF, Lowisz CV, Rawson ES, Schoenfeld BJ, et al. American College of Sports Medicine Position Stand. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews. Med Sci Sports Exerc. 2026;58(4):851-872. doi:10.1249/MSS.0000000000003897", "u": "https://doi.org/10.1249/MSS.0000000000003897"}, {"k": "huang2025", "f": "Huang Z, Sun J, Li D, Chen C, Wang D. Autoregulated resistance training for maximal strength enhancement: A systematic review and network meta-analysis. J Exerc Sci Fit. 2025;23(4):360-369. doi:10.1016/j.jesf.2025.07.006", "u": "https://doi.org/10.1016/j.jesf.2025.07.006"}, {"k": "hickmott2022", "f": "Hickmott LM, Chilibeck PD, Shaw KA, Butcher SJ. The Effect of Load and Volume Autoregulation on Muscular Strength and Hypertrophy: A Systematic Review and Meta-Analysis. Sports Med Open. 2022;8(1):9. doi:10.1186/s40798-021-00404-9", "u": "https://doi.org/10.1186/s40798-021-00404-9"}, {"k": "nuzzo2024", "f": "Nuzzo JL, Pinto MD, Nosaka K, Steele J. Maximal Number of Repetitions at Percentages of the One Repetition Maximum: A Meta-Regression and Moderator Analysis of Sex, Age, Training Status, and Exercise. Sports Med. 2024;54(2):303-321. doi:10.1007/s40279-023-01937-7", "u": "https://doi.org/10.1007/s40279-023-01937-7"}, {"k": "reynolds2006", "f": "Reynolds JM, Gordon TJ, Robergs RA. Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. J Strength Cond Res. 2006;20(3):584-592. doi:10.1519/R-15304.1", "u": "https://doi.org/10.1519/R-15304.1"}, {"k": "moesgaard2022", "f": "Moesgaard L, Beck MM, Christiansen L, Aagaard P, Lundbye-Jensen J. Effects of Periodization on Strength and Muscle Hypertrophy in Volume-Equated Resistance Training Programs: A Systematic Review and Meta-analysis. Sports Med. 2022;52(7):1647-1666. doi:10.1007/s40279-021-01636-1", "u": "https://doi.org/10.1007/s40279-021-01636-1"}, {"k": "acsm2009", "f": "American College of Sports Medicine (Ratamess NA, Alvar BA, Evetoch TK, Housh TJ, Kibler WB, Kraemer WJ, Triplett NT). American College of Sports Medicine position stand. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687-708. doi:10.1249/MSS.0b013e3181915670", "u": "https://doi.org/10.1249/MSS.0b013e3181915670"}, {"k": "varovic2025", "f": "Varovic D, Wolf M, Schoenfeld BJ, Steele J, Grgic J, Mikulic P. Does Muscle Length Influence Regional Hypertrophy? A Systematic Review and Meta-Analysis. Int J Sports Med. 2025;46(14):1027-1036. doi:10.1055/a-2615-4935", "u": "https://doi.org/10.1055/a-2615-4935"}, {"k": "wolf2025", "f": "Wolf M, Androulakis Korakakis P, Piñero A, Mohan AE, Hermann T, Augustin F, et al. Lengthened partial repetitions elicit similar muscular adaptations as full range of motion repetitions during resistance training in trained individuals. PeerJ. 2025;13:e18904. doi:10.7717/peerj.18904", "u": "https://doi.org/10.7717/peerj.18904"}, {"k": "maeo2021", "f": "Maeo S, Huang M, Wu Y, Sakurai H, Kusagawa Y, Sugiyama T, et al. Greater Hamstrings Muscle Hypertrophy but Similar Damage Protection after Training at Long versus Short Muscle Lengths. Med Sci Sports Exerc. 2021;53(4):825-837. doi:10.1249/MSS.0000000000002523", "u": "https://doi.org/10.1249/MSS.0000000000002523"}, {"k": "maeo2023", "f": "Maeo S, Wu Y, Huang M, Sakurai H, Kusagawa Y, Sugiyama T, Kanehisa H, Isaka T. Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position. Eur J Sport Sci. 2023;23(7):1240-1250. doi:10.1080/17461391.2022.2100279", "u": "https://doi.org/10.1080/17461391.2022.2100279"}, {"k": "singer2024", "f": "Singer A, Wolf M, Generoso L, Arias E, Delcastillo K, Echevarria E, et al. Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. Front Sports Act Living. 2024;6:1429789. doi:10.3389/fspor.2024.1429789", "u": "https://doi.org/10.3389/fspor.2024.1429789"}, {"k": "grgic2018rest", "f": "Grgic J, Schoenfeld BJ, Skrepnik M, Davies TB, Mikulic P. Effects of Rest Interval Duration in Resistance Training on Measures of Muscular Strength: A Systematic Review. Sports Med. 2018;48(1):137-151. doi:10.1007/s40279-017-0788-x", "u": "https://doi.org/10.1007/s40279-017-0788-x"}, {"k": "coleman2024", "f": "Coleman M, Burke R, Augustin F, Piñero A, Maldonado J, Fisher JP, et al. Gaining more from doing less? The effects of a one-week deload period during supervised resistance training on muscular adaptations. PeerJ. 2024;12:e16777. doi:10.7717/peerj.16777", "u": "https://doi.org/10.7717/peerj.16777"}, {"k": "rogerson2024", "f": "Rogerson D, Nolan D, Androulakis Korakakis P, Immonen V, Wolf M, Bell L. Deloading Practices in Strength and Physique Sports: A Cross-sectional Survey. Sports Med Open. 2024;10:26. doi:10.1186/s40798-024-00691-y", "u": "https://doi.org/10.1186/s40798-024-00691-y"}, {"k": "bell2023", "f": "Bell L, Strafford BW, Coleman M, Androulakis Korakakis P, Nolan D. Integrating Deloading into Strength and Physique Sports Training Programmes: An International Delphi Consensus Approach. Sports Med Open. 2023;9(1):87. doi:10.1186/s40798-023-00633-0", "u": "https://doi.org/10.1186/s40798-023-00633-0"}, {"k": "kassiano2024", "f": "Kassiano W, Costa B, Kunevaliki G, Nunes JP, Castro-e-Souza P, de Paula Felipe J, et al. Muscle hypertrophy and strength adaptations to systematically varying resistance exercises. Res Q Exerc Sport. 2025;96(2):371-381 (online Oct 2024). doi:10.1080/02701367.2024.2409961", "u": "https://doi.org/10.1080/02701367.2024.2409961"}, {"k": "swinton2011", "f": "Swinton PA, Stewart A, Agouris I, Keogh JW, Lloyd R. A biomechanical analysis of straight and hexagonal barbell deadlifts using submaximal loads. J Strength Cond Res. 2011;25(7):2000-2009. doi:10.1519/JSC.0b013e3181e73f87", "u": "https://doi.org/10.1519/JSC.0b013e3181e73f87"}, {"k": "ramirez2022", "f": "Ramirez VJ, Bazrgari B, Gao F, Samaan M. Low Back Biomechanics during Repetitive Deadlifts: A Narrative Review. IISE Trans Occup Ergon Hum Factors. 2022;10(1):34-46. doi:10.1080/24725838.2021.2015642", "u": "https://doi.org/10.1080/24725838.2021.2015642"}, {"k": "herbert2011", "f": "Herbert RD, de Noronha M, Kamper SJ. Stretching to prevent or reduce muscle soreness after exercise. Cochrane Database Syst Rev. 2011;(7):CD004577. doi:10.1002/14651858.CD004577.pub3", "u": "https://doi.org/10.1002/14651858.CD004577.pub3"}, {"k": "guo2017", "f": "Guo J, Li L, Gong Y, Zhu R, Xu J, Zou J, Chen X. Massage Alleviates Delayed Onset Muscle Soreness after Strenuous Exercise: A Systematic Review and Meta-Analysis. Front Physiol. 2017;8:747. doi:10.3389/fphys.2017.00747", "u": "https://doi.org/10.3389/fphys.2017.00747"}, {"k": "wiewelhove2019", "f": "Wiewelhove T, Döweling A, Schneider C, Hottenrott L, Meyer T, Kellmann M, Pfeiffer M, Ferrauti A. A Meta-Analysis of the Effects of Foam Rolling on Performance and Recovery. Front Physiol. 2019;10:376. doi:10.3389/fphys.2019.00376", "u": "https://doi.org/10.3389/fphys.2019.00376"}, {"k": "mchugh2003", "f": "McHugh MP. Recent advances in the understanding of the repeated bout effect: the protective effect against muscle damage from a single bout of eccentric exercise. Scand J Med Sci Sports. 2003;13(2):88-97. doi:10.1034/j.1600-0838.2003.02477.x", "u": "https://doi.org/10.1034/j.1600-0838.2003.02477.x"}, {"k": "thomas2018", "f": "Thomas E, Bianco A, Paoli A, Palma A. The Relation Between Stretching Typology and Stretching Duration: The Effects on Range of Motion. Int J Sports Med. 2018;39(4):243-254. doi:10.1055/s-0044-101146", "u": "https://doi.org/10.1055/s-0044-101146"}, {"k": "ingram2025", "f": "Ingram LA, Tomkinson GR, d'Unienville NMA, Gower B, Gleadhill S, Boyle T, Bennett H. Optimising the Dose of Static Stretching to Improve Flexibility: A Systematic Review, Meta-analysis and Multivariate Meta-regression. Sports Med. 2025;55(3):597-617. doi:10.1007/s40279-024-02143-9", "u": "https://doi.org/10.1007/s40279-024-02143-9"}, {"k": "arntz2023", "f": "Arntz F, Markov A, Behm DG, Behrens M, Negra Y, Nakamura M, Moran J, Chaabene H. Chronic Effects of Static Stretching Exercises on Muscle Strength and Power in Healthy Individuals Across the Lifespan: A Systematic Review with Multi-level Meta-analysis. Sports Med. 2023;53(3):723-745. doi:10.1007/s40279-022-01806-9", "u": "https://doi.org/10.1007/s40279-022-01806-9"}, {"k": "fradkin2010", "f": "Fradkin AJ, Zazryn TR, Smoliga JM. Effects of Warming-up on Physical Performance: A Systematic Review With Meta-analysis. J Strength Cond Res. 2010;24(1):140-148. doi:10.1519/JSC.0b013e3181c643a0", "u": "https://doi.org/10.1519/JSC.0b013e3181c643a0"}, {"k": "kay2012", "f": "Kay AD, Blazevich AJ. Effect of Acute Static Stretch on Maximal Muscle Performance: A Systematic Review. Med Sci Sports Exerc. 2012;44(1):154-164. doi:10.1249/MSS.0b013e318225cb27", "u": "https://doi.org/10.1249/MSS.0b013e318225cb27"}, {"k": "gross2015", "f": "Gross A, Kay TM, Paquin JP, Blanchette S, Lalonde P, Christie T, et al. Exercises for mechanical neck disorders. Cochrane Database Syst Rev. 2015;1:CD004250. doi:10.1002/14651858.CD004250.pub5", "u": "https://doi.org/10.1002/14651858.CD004250.pub5"}, {"k": "schumann2022", "f": "Schumann M, Feuerbacher JF, Sünkeler M, Freitag N, Rønnestad BR, Doma K, et al. Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis. Sports Med. 2022;52(3):601-612. doi:10.1007/s40279-021-01587-7", "u": "https://doi.org/10.1007/s40279-021-01587-7"}, {"k": "murlasits2018", "f": "Murlasits Z, Kneffel Z, Thalib L. The physiological effects of concurrent strength and endurance training sequence: A systematic review and meta-analysis. J Sports Sci. 2018;36(11):1212-1219. doi:10.1080/02640414.2017.1364405", "u": "https://doi.org/10.1080/02640414.2017.1364405"}, {"k": "mandsager2018", "f": "Mandsager K, Harb S, Cremer P, Phelan D, Nissen SE, Jaber W. Association of Cardiorespiratory Fitness With Long-term Mortality Among Adults Undergoing Exercise Treadmill Testing. JAMA Netw Open. 2018;1(6):e183605. doi:10.1001/jamanetworkopen.2018.3605", "u": "https://doi.org/10.1001/jamanetworkopen.2018.3605"}, {"k": "kassiano2022", "f": "Kassiano W, Nunes JP, Costa B, Ribeiro AS, Schoenfeld BJ, Cyrino ES. Does Varying Resistance Exercises Promote Superior Muscle Hypertrophy and Strength Gains? A Systematic Review. J Strength Cond Res. 2022;36(6):1753-1762. doi:10.1519/JSC.0000000000004258", "u": "https://doi.org/10.1519/JSC.0000000000004258"}, {"k": "bazValle2019", "f": "Baz-Valle E, Schoenfeld BJ, Torres-Unda J, Santos-Concejero J, Balsalobre-Fernández C. The effects of exercise variation in muscle thickness, maximal strength and motivation in resistance trained men. PLoS One. 2019;14(12):e0226989. doi:10.1371/journal.pone.0226989", "u": "https://doi.org/10.1371/journal.pone.0226989"}, {"k": "fonseca2014", "f": "Fonseca RM, Roschel H, Tricoli V, de Souza EO, Wilson JM, Laurentino GC, et al. Changes in Exercises Are More Effective Than in Loading Schemes to Improve Muscle Strength. J Strength Cond Res. 2014;28(11):3085-3092. doi:10.1519/JSC.0000000000000539", "u": "https://doi.org/10.1519/JSC.0000000000000539"}, {"k": "alizadeh2023", "f": "Alizadeh S, Daneshjoo A, Zahiri A, Anvar SH, Goudini R, Hicks JP, et al. Resistance Training Induces Improvements in Range of Motion: A Systematic Review and Meta-Analysis. Sports Med. 2023;53(3):707-722. doi:10.1007/s40279-022-01804-x", "u": "https://doi.org/10.1007/s40279-022-01804-x"}, {"k": "afonso2021", "f": "Afonso J, Ramirez-Campillo R, Moscão J, Rocha T, Zacca R, Martins A, et al. Strength Training versus Stretching for Improving Range of Motion: A Systematic Review and Meta-Analysis. Healthcare (Basel). 2021;9(4):427. doi:10.3390/healthcare9040427", "u": "https://doi.org/10.3390/healthcare9040427"}, {"k": "helms2023", "f": "Helms ER, Spence AJ, Sousa C, Kreiger J, Taylor S, Oranchuk DJ, et al. Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in Resistance-Trained Individuals: A Parallel Groups Design. Sports Med Open. 2023;9(1):102. doi:10.1186/s40798-023-00651-y", "u": "https://doi.org/10.1186/s40798-023-00651-y"}, {"k": "slater2019", "f": "Slater GJ, Dieter BP, Marsh DJ, Helms ER, Shaw G, Iraki J. Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy Associated With Resistance Training. Front Nutr. 2019;6:131. doi:10.3389/fnut.2019.00131", "u": "https://doi.org/10.3389/fnut.2019.00131"}, {"k": "iraki2019", "f": "Iraki J, Fitschen P, Espinar S, Helms E. Nutrition Recommendations for Bodybuilders in the Off-Season: A Narrative Review. Sports (Basel). 2019;7(7):154. doi:10.3390/sports7070154", "u": "https://doi.org/10.3390/sports7070154"}, {"k": "knowles2018", "f": "Knowles OE, Drinkwater EJ, Urwin CS, Lamon S, Aisbett B. Inadequate sleep and muscle strength: Implications for resistance training. J Sci Med Sport. 2018;21(9):959-968. doi:10.1016/j.jsams.2018.01.012", "u": "https://doi.org/10.1016/j.jsams.2018.01.012"}, {"k": "lamon2021", "f": "Lamon S, Morabito A, Arentson-Lantz E, Knowles O, Vincent GE, Condo D, et al. The effect of acute sleep deprivation on skeletal muscle protein synthesis and the hormonal environment. Physiol Rep. 2021;9(1):e14660. doi:10.14814/phy2.14660", "u": "https://doi.org/10.14814/phy2.14660"}, {"k": "duran2023", "f": "Duran AT, Friel CP, Serafini MA, Ensari I, Cheung YK, Diaz KM. Breaking Up Prolonged Sitting to Improve Cardiometabolic Risk: Dose-Response Analysis of a Randomized Crossover Trial. Med Sci Sports Exerc. 2023;55(5):847-855. doi:10.1249/MSS.0000000000003109", "u": "https://doi.org/10.1249/MSS.0000000000003109"}, {"k": "dunstan2012", "f": "Dunstan DW, Kingwell BA, Larsen R, Healy GN, Cerin E, Hamilton MT, et al. Breaking Up Prolonged Sitting Reduces Postprandial Glucose and Insulin Responses. Diabetes Care. 2012;35(5):976-983. doi:10.2337/dc11-1931", "u": "https://doi.org/10.2337/dc11-1931"}, {"k": "ekelund2016", "f": "Ekelund U, Steene-Johannessen J, Brown WJ, Fagerland MW, Owen N, Powell KE, et al. Does physical activity attenuate, or even eliminate, the detrimental association of sitting time with mortality? A harmonised meta-analysis of data from more than 1 million men and women. Lancet. 2016;388(10051):1302-1310. doi:10.1016/S0140-6736(16)30370-1", "u": "https://doi.org/10.1016/S0140-6736(16)30370-1"}, {"k": "reynolds2019", "f": "Reynolds A, Mann J, Cummings J, Winter N, Mete E, Te Morenga L. Carbohydrate quality and human health: a series of systematic reviews and meta-analyses. Lancet. 2019;393(10170):434-445. doi:10.1016/S0140-6736(18)31809-9", "u": "https://doi.org/10.1016/S0140-6736(18)31809-9"}, {"k": "ramosCampo2024", "f": "Ramos-Campo DJ, Benito-Peinado PJ, Andreu-Caravaca L, Rojo-Tirado MA, Rubio-Arias JÁ. Efficacy of Split Versus Full-Body Resistance Training on Strength and Muscle Growth: A Systematic Review With Meta-Analysis. J Strength Cond Res. 2024;38(7):1330-1340. doi:10.1519/JSC.0000000000004774", "u": "https://doi.org/10.1519/JSC.0000000000004774"}, {"k": "nunes2021", "f": "Nunes JP, Grgic J, Cunha PM, Ribeiro AS, Schoenfeld BJ, de Salles BF, Cyrino ES. What influence does resistance exercise order have on muscular strength gains and muscle hypertrophy? A systematic review and meta-analysis. Eur J Sport Sci. 2021;21(2):149-157. doi:10.1080/17461391.2020.1733672", "u": "https://doi.org/10.1080/17461391.2020.1733672"}, {"k": "ribeiro2014", "f": "Ribeiro AS, Romanzini M, Schoenfeld BJ, Souza MF, Avelar A, Cyrino ES. Effect of different warm-up procedures on the performance of resistance training exercises. Percept Mot Skills. 2014;119(1):133-145. doi:10.2466/25.29.PMS.119c17z7", "u": "https://doi.org/10.2466/25.29.PMS.119c17z7"}, {"k": "abad2011", "f": "Abad CCC, Prado ML, Ugrinowitsch C, Tricoli V, Barroso R. Combination of general and specific warm-ups improves leg-press one repetition maximum compared with specific warm-up in trained individuals. J Strength Cond Res. 2011;25(8):2242-2245. doi:10.1519/JSC.0b013e3181e8611b", "u": "https://doi.org/10.1519/JSC.0b013e3181e8611b"}, {"k": "wulf2013", "f": "Wulf G. Attentional focus and motor learning: a review of 15 years. Int Rev Sport Exerc Psychol. 2013;6(1):77-104. doi:10.1080/1750984X.2012.723728", "u": "https://doi.org/10.1080/1750984X.2012.723728"}, {"k": "calatayud2016", "f": "Calatayud J, Vinstrup J, Jakobsen MD, Sundstrup E, Brandt M, Jay K, et al. Importance of mind-muscle connection during progressive resistance training. Eur J Appl Physiol. 2016;116(3):527-533. doi:10.1007/s00421-015-3305-7", "u": "https://doi.org/10.1007/s00421-015-3305-7"}, {"k": "schoenfeld2018focus", "f": "Schoenfeld BJ, Vigotsky A, Contreras B, Golden S, Alto A, Larson R, et al. Differential effects of attentional focus strategies during long-term resistance training. Eur J Sport Sci. 2018;18(5):705-712. doi:10.1080/17461391.2018.1447020", "u": "https://doi.org/10.1080/17461391.2018.1447020"}];
 function refLabel(k){ const r=WHY_REFS.find(x=>x.k===k); if(!r) return k; const who=/^American College/.test(r.f)? 'ACSM' : r.f.split(/[ ,]/)[0]; const yr=(/\b(?:19|20)\d{2}\b/.exec(r.f)||[''])[0]; return who+(yr?' '+yr:''); }
 function renderWhy(){
   const el=$('why-cards'); if(!el) return;
@@ -5436,7 +5987,7 @@ document.addEventListener('visibilitychange',()=>{
   if(MOB) mobTick();
   if(LAST_DAY!==todayKey()){ LAST_DAY=todayKey(); if(!GYM_OPEN && !MOB) refresh(); }
 });
-window.__train={ get DB(){ return DB; }, get draft(){ return DRAFT; }, version:APP_VERSION, readonly:()=>READONLY, migrate, loadFrom, plateMath, e1rm, planFor, cardFor, levelOf, makeLadder, classify, est, prescribe, ladderLevel, liftStats, ctx, chipText, prBoard, milestoneDates, selftest:runSelftest, PROGRAM, TEMPLATES, SPLITS, rot, buildWarm, MUS, MUSCLES, musOf, muscleWeek, bodyFigHTML, sessionMuscles, repredictAfter, homeVars, homePick, homeCard, homeLoads, homeGearLine, normHome, HOME, warmup, warmPlan, setsWhy, warmWhy, noteFor, nextLift, todaysPick, rigged, bwTrend, trendStats, splitBalance };
+window.__train={ get DB(){ return DB; }, get draft(){ return DRAFT; }, version:APP_VERSION, readonly:()=>READONLY, migrate, loadFrom, plateMath, e1rm, planFor, cardFor, levelOf, makeLadder, classify, est, prescribe, ladderLevel, liftStats, ctx, chipText, prBoard, milestoneDates, selftest:runSelftest, PROGRAM, TEMPLATES, SPLITS, rot, buildWarm, MUS, MUSCLES, musOf, muscleWeek, bodyFigHTML, sessionMuscles, repredictAfter, homeVars, homePick, homeCard, homeLoads, homeGearLine, normHome, HOME, warmup, warmPlan, setsWhy, warmWhy, noteFor, loaderSpec, loaderNow, loaderAdd, loaderPop, loaderHTML, vizBarbell, formOf, formPat, formSVG, formFigHTML, formFocus, formIsOpen, nextLift, todaysPick, rigged, bwTrend, trendStats, splitBalance };
 if(SELFTEST) setTimeout(runSelftest, 30);
 if('serviceWorker' in navigator && location.protocol!=='file:'){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}); }); }
 try{ if(!NOSAVE && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
